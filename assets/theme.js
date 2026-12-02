@@ -1,7 +1,8 @@
 "use strict";
 
 window.themePresets = {
-    default: { accent: "#9500ff", rgb: "149, 0, 255", gradient: "linear-gradient(135deg, #9500ff, #5b00d6)" },
+    christmas: { accent: "#d33b4b", rgb: "211, 59, 75", gradient: "linear-gradient(135deg, #d33b4b, #16824a)" },
+    classic: { accent: "#9500ff", rgb: "149, 0, 255", gradient: "linear-gradient(135deg, #9500ff, #5b00d6)" },
     red: { accent: "#ff3b4f", rgb: "255, 59, 79", gradient: "linear-gradient(135deg, #ff3b4f, #a60038)" },
     orange: { accent: "#ff8a00", rgb: "255, 138, 0", gradient: "linear-gradient(135deg, #ff8a00, #ff3d3d)" },
     yellow: { accent: "#ffd43b", rgb: "255, 212, 59", gradient: "linear-gradient(135deg, #ffd43b, #ff8a00)" },
@@ -23,7 +24,7 @@ window.themePresets = {
 };
 
 const legacyThemes = {
-    "#9500ff": "default",
+    "#9500ff": "classic",
     "#ff3b4f": "red",
     "#ff8a00": "orange",
     "#ffd43b": "yellow",
@@ -32,13 +33,23 @@ const legacyThemes = {
     "#7136f2": "purple"
 };
 const savedTheme = localStorage.getItem("calculatorTheme");
-const activeTheme = window.themePresets[savedTheme]
-    ? savedTheme
-    : legacyThemes[savedTheme] || "default";
-const activePreset = window.themePresets[activeTheme];
+const activeTheme = savedTheme === "default"
+    ? "christmas"
+    : window.themePresets[savedTheme]
+        ? savedTheme
+        : legacyThemes[savedTheme] || "christmas";
 
-document.documentElement.style.setProperty("--accent", activePreset.accent);
-document.documentElement.style.setProperty("--accent-rgb", activePreset.rgb);
-document.documentElement.style.setProperty("--accent-gradient", activePreset.gradient);
-document.querySelector('meta[name="theme-color"]')?.setAttribute("content", activePreset.accent);
+window.setSiteTheme = function (themeId) {
+    const preset = window.themePresets[themeId];
+    if (!preset) return false;
+    document.documentElement.style.setProperty("--accent", preset.accent);
+    document.documentElement.style.setProperty("--accent-rgb", preset.rgb);
+    document.documentElement.style.setProperty("--accent-gradient", preset.gradient);
+    document.documentElement.classList.toggle("christmas-theme", themeId === "christmas");
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", preset.accent);
+    localStorage.setItem("calculatorTheme", themeId);
+    return true;
+};
+
+window.setSiteTheme(activeTheme);
 if (savedTheme !== activeTheme) localStorage.setItem("calculatorTheme", activeTheme);

@@ -256,13 +256,7 @@ function updateFeaturedClock() {
 }
 
 function applyCatalogTheme(themeId) {
-    const preset = window.themePresets[themeId];
-    if (!preset) return;
-    document.documentElement.style.setProperty("--accent", preset.accent);
-    document.documentElement.style.setProperty("--accent-rgb", preset.rgb);
-    document.documentElement.style.setProperty("--accent-gradient", preset.gradient);
-    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", preset.accent);
-    localStorage.setItem("calculatorTheme", themeId);
+    if (!window.setSiteTheme(themeId)) return;
     themePicker.querySelectorAll(".theme-swatch").forEach(swatch => {
         swatch.setAttribute("aria-pressed", String(swatch.dataset.theme === themeId));
     });
@@ -289,7 +283,7 @@ if (themePicker && themeTrigger && window.themePresets) {
     });
 
     const savedTheme = localStorage.getItem("calculatorTheme");
-    const activeTheme = window.themePresets[savedTheme] ? savedTheme : "default";
+    const activeTheme = window.themePresets[savedTheme] ? savedTheme : "christmas";
     themePicker.querySelector(`[data-theme="${activeTheme}"]`)?.setAttribute("aria-pressed", "true");
 
     function toggleThemePicker(open) {

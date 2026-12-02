@@ -1,0 +1,51 @@
+html.christmas-theme body::before,
+html.christmas-theme body::after {
+    content: "";
+    display: block !important;
+    position: fixed;
+    inset: -300px 0 0;
+    z-index: 9998;
+    pointer-events: none;
+    background-repeat: repeat;
+    background-size: 300px 300px;
+    transform: translate3d(0, 0, 0);
+    animation: christmas-snowfall 22s linear infinite !important;
+}
+
+html.christmas-theme body::before {
+    opacity: .48;
+    background-image:
+        radial-gradient(2px 2px at 24px 58px, rgba(255,255,255,.88) 98%, transparent),
+        radial-gradient(1.5px 1.5px at 128px 112px, rgba(255,255,255,.72) 98%, transparent),
+        radial-gradient(2px 2px at 222px 32px, rgba(255,255,255,.82) 98%, transparent),
+        radial-gradient(1.5px 1.5px at 266px 226px, rgba(255,255,255,.66) 98%, transparent);
+    animation-duration: 22s !important;
+}
+
+html.christmas-theme body::after {
+    opacity: .28;
+    background-image:
+        radial-gradient(3px 3px at 66px 176px, rgba(220,247,255,.9) 98%, transparent),
+        radial-gradient(2.5px 2.5px at 182px 68px, rgba(220,247,255,.8) 98%, transparent),
+        radial-gradient(2px 2px at 276px 258px, rgba(220,247,255,.8) 98%, transparent);
+    animation-duration: 34s !important;
+}
+
+@keyframes christmas-snowfall {
+    to { transform: translate3d(0, 300px, 0); }
+}
+
+html.christmas-theme .site-header {
+    border-bottom-color: rgba(211,59,75,.28);
+}
+
+html.christmas-theme .brand-mark {
+    background: var(--accent-gradient);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html.christmas-theme body::before,
+    html.christmas-theme body::after {
+        animation: none !important;
+    }
+}

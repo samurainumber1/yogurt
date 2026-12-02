@@ -647,6 +647,24 @@ def test_game_assets_are_served(client):
     assert client.get("/games/2048/index.html").status_code == 200
 
 
+def test_christmas_theme_is_loaded_by_site_pages(client):
+    tool_slug = next(iter(server.STUDY_TOOLS))
+    for path in ("/scientific-calculator", "/calculator", f"/tools/{tool_slug}"):
+        page = client.get(path)
+        assert page.status_code == 200
+        assert b"theme.js" in page.data
+        assert b"christmas.css" in page.data
+
+    theme = client.get("/assets/theme.js")
+    effects = client.get("/assets/christmas.css")
+    assert theme.status_code == 200
+    assert b"christmas:" in theme.data
+    assert b'|| "christmas"' in theme.data
+    assert effects.status_code == 200
+    assert b"christmas-snowfall" in effects.data
+    assert b"prefers-reduced-motion" in effects.data
+
+
 def test_game_files_and_screenshots_are_proxied_from_r2(client):
     response = client.get("/games/ALEX%20MODS%20-%20Space%20Waves.html")
     screenshot = client.get("/screenshots/Spacewaves.png")
