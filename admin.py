@@ -105,6 +105,11 @@ def _initialize_database():
                 details TEXT NOT NULL,
                 created_at REAL NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS game_notes (
+                game_path TEXT PRIMARY KEY,
+                note TEXT NOT NULL,
+                updated_at REAL NOT NULL
+            );
             """
         )
         presence_columns = {
@@ -548,6 +553,74 @@ def admin_activity():
             for row in rows
         ]
     )
+
+
+@admin.get("/api/game-notes")
+def game_notes_status():
+    allowed = {entry["path"] for entry in _catalog_game_entries()}
+    with _connect() as connection:
+        rows = connection.execute(
+            "SELECT game_path, note FROM game_notes"
+        ).fetchall()
+    return jsonify(
+        notes={
+            row["game_path"]: row["note"]
+            for row in rows
+            if row["game_path"] in allowed
+        }
+    )
+
+
+@admin.get("/api/admin/game-notes")
+@_admin_required
+def admin_game_notes_status():
+    entries = _catalog_game_entries()
+    with _connect() as connection:
+        rows = connection.execute(
+            "SELECT game_path, note FROM game_notes"
+        ).fetchall()
+    notes = {row["game_path"]: row["note"] for row in rows}
+    return jsonify(
+        games=[
+            {"path": entry["path"], "title": entry["title"], "note": notes.get(entry["path"], "")}
+            for entry in entries
+        ]
+    )
+
+
+@admin.post("/api/admin/game-notes")
+@_admin_required
+def save_game_note():
+    csrf_error = _require_csrf_token()
+    if csrf_error:
+        return csrf_error
+    payload = request.get_json(silent=True) or {}
+    game_path = payload.get("gamePath")
+    note = payload.get("note")
+    allowed = {entry["path"] for entry in _catalog_game_entries()}
+    if not isinstance(game_path, str) or game_path not in allowed:
+        return jsonify(error="Choose a game in the catalog."), 400
+    if not isinstance(note, str) or len(note) > 500:
+        return jsonify(error="Game notes must be 500 characters or fewer."), 400
+    note = note.strip()
+    with _connect() as connection:
+        if note:
+            connection.execute(
+                """
+                INSERT INTO game_notes (game_path, note, updated_at) VALUES (?, ?, ?)
+                ON CONFLICT(game_path) DO UPDATE SET note = excluded.note, updated_at = excluded.updated_at
+                """,
+                (game_path, note, time.time()),
+            )
+        else:
+            connection.execute("DELETE FROM game_notes WHERE game_path = ?", (game_path,))
+        title = next(entry["title"] for entry in _catalog_game_entries() if entry["path"] == game_path)
+        _log_admin_action(
+            connection,
+            "Game note",
+            f"{'Updated' if note else 'Removed'} admin note for {title}.",
+        )
+    return jsonify(gamePath=game_path, note=note)
 
 
 @admin.post("/api/admin/reset-analytics")

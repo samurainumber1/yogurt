@@ -133,6 +133,28 @@ button:disabled { opacity: .55; cursor: not-allowed; transform: none; }
 .poll-result-row strong { color: #b7ffd8; }
 .poll-result-track { height: 7px; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.08); }
 .poll-result-track span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#35e58e,#7af9bd); transition: width .25s ease; }
+.game-note-dialog {
+    width: min(560px, calc(100% - 28px));
+    max-width: none;
+    max-height: calc(100% - 28px);
+    padding: 0;
+    overflow: auto;
+    border: 1px solid rgba(225,246,235,.16);
+    border-radius: 18px;
+    color: #f2f8f4;
+    background: #111a20;
+}
+.game-note-dialog::backdrop { background: rgba(0,0,0,.72); }
+.game-note-panel { padding: clamp(18px, 4vw, 28px); }
+.game-note-game-list { display: grid; gap: 7px; max-height: 48vh; overflow-y: auto; margin: 14px 0 0; padding: 0; list-style: none; }
+.game-note-game-button { width: 100%; min-height: 48px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--admin-line); border-radius: 10px; color: #e4eee8; background: rgba(255,255,255,.025); text-align: left; cursor: pointer; }
+.game-note-game-button:hover, .game-note-game-button:focus-visible { outline: none; border-color: rgba(53,229,142,.4); background: rgba(53,229,142,.07); }
+.game-note-game-button span { flex: 0 0 auto; color: var(--admin-green); font-size: 11px; }
+#gameNoteInput { box-sizing: border-box; width: 100%; min-height: 120px; padding: 12px 14px; border: 1px solid var(--admin-line); border-radius: 11px; outline: none; color: #fff; background: #0a1115; font: inherit; resize: vertical; }
+#gameNoteInput:focus { border-color: rgba(53,229,142,.7); box-shadow: 0 0 0 3px rgba(53,229,142,.1); }
+.game-note-editor-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.game-note-editor-actions > div { display: flex; gap: 8px; }
+.game-note-editor-actions .logout-button, .game-note-editor-actions .lock-button { min-height: 40px; padding-inline: 12px; font-size: 11px; }
 
 @media (max-width: 640px) {
     .admin-shell { width: min(100% - 28px, 1040px); padding-top: 24px; }

@@ -38,6 +38,7 @@
                 <a href="#alerts">Alerts</a>
                 <a href="#site-controls">Site controls</a>
                 <a href="#catalog-order">Catalog order</a>
+                <a href="#game-notes">Game notes</a>
                 <a href="#admin-activity">Activity</a>
                 <a href="#data-reset">Data reset</a>
                 <a href="#announcementTitle">Announcement</a>
@@ -125,6 +126,14 @@
                 </div>
             </section>
 
+            <section class="chart-card admin-feature-card" id="game-notes" aria-labelledby="gameNotesTitle">
+                <div class="chart-heading">
+                    <div><h2 id="gameNotesTitle">Game notes</h2><p>Add a helpful note that appears below the selected game while it is open.</p></div>
+                </div>
+                <button class="lock-button" id="manageGameNotes" type="button">Add notes to game</button>
+                <p class="metric-caption" id="gameNotesStatus" role="status">Notes replace the default game-loading tip.</p>
+            </section>
+
             <section class="chart-card admin-feature-card" id="admin-activity" aria-labelledby="adminActivityTitle">
                 <div class="chart-heading">
                     <div><h2 id="adminActivityTitle">Admin activity</h2><p>Recent catalog and site-control changes, newest first.</p></div>
@@ -208,5 +217,37 @@
             </section>
         </section>
     </main>
+
+    <dialog class="game-note-dialog" id="gameNotePickerDialog" aria-labelledby="gameNotePickerTitle">
+        <div class="game-note-panel">
+            <div class="chart-heading">
+                <div><h2 id="gameNotePickerTitle">Choose a game</h2><p>Select a game to add or edit its admin note.</p></div>
+                <button class="logout-button" id="closeGameNotePicker" type="button">Close</button>
+            </div>
+            <label class="announcement-label" for="gameNoteSearch">Find a game</label>
+            <input class="poll-input" id="gameNoteSearch" type="search" placeholder="Search game titles">
+            <ul class="game-note-game-list" id="gameNoteGameList">
+                <li class="active-pages-empty">Loading games…</li>
+            </ul>
+        </div>
+    </dialog>
+
+    <dialog class="game-note-dialog" id="gameNoteEditorDialog" aria-labelledby="gameNoteEditorTitle">
+        <form class="game-note-panel" method="dialog" id="gameNoteEditorForm">
+            <div class="chart-heading">
+                <div><h2 id="gameNoteEditorTitle">Edit game note</h2><p id="gameNoteEditorGame"></p></div>
+                <button class="logout-button" id="closeGameNoteEditor" type="button">Close</button>
+            </div>
+            <label class="announcement-label" for="gameNoteInput">Note shown under the game</label>
+            <textarea id="gameNoteInput" maxlength="500" rows="4" placeholder="e.g. May not load the first time, refresh if it stays black!"></textarea>
+            <div class="game-note-editor-actions">
+                <p class="metric-caption" id="gameNoteEditorStatus" role="status">Up to 500 characters.</p>
+                <div>
+                    <button class="logout-button" id="clearGameNote" type="button">Remove note</button>
+                    <button class="lock-button" id="saveGameNote" type="button">Save note</button>
+                </div>
+            </div>
+        </form>
+    </dialog>
 </body>
 </html>

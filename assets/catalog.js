@@ -140,6 +140,7 @@ const subwayMaps = [
 
 const gameGrid = document.querySelector("#gameGrid");
 const gameSearch = document.querySelector("#gameSearch");
+const searchSuggestions = document.querySelector("#searchSuggestions");
 const emptyState = document.querySelector("#emptyState");
 const categoryList = document.querySelector("#categoryList");
 const gameViewer = document.querySelector("#gameViewer");
@@ -163,6 +164,7 @@ const featuredPlay = document.querySelector("#featuredPlay");
 const featuredCountdown = document.querySelector("#featuredCountdown");
 const featuredProgress = document.querySelector("#featuredProgress");
 const featuredProgressFill = featuredProgress.querySelector("span");
+const playerNote = document.querySelector("#playerNote");
 const FEATURED_ROTATION_MS = 10000;
 const FEATURED_FLIP_MS = 900;
 let activeCategory = "All";
@@ -172,6 +174,11 @@ let featuredIndex = 0;
 let featuredRemainingMs = FEATURED_ROTATION_MS;
 let featuredLastTick = performance.now();
 let featuredTransitioning = false;
+let activeSuggestionIndex = -1;
+let gameNotes = {};
+let gameNotesRequest = null;
+let openGameData = null;
+const DEFAULT_PLAYER_NOTE = "Some games may take a little while to load. Your progress is saved by the game when supported.";
 
 function preloadFeaturedScreenshot(index) {
     const image = new Image();
@@ -383,6 +390,122 @@ function renderGames() {
     emptyState.hidden = filtered.length !== 0;
 }
 
+function hideSearchSuggestions() {
+    searchSuggestions.hidden = true;
+    gameSearch.setAttribute("aria-expanded", "false");
+    gameSearch.removeAttribute("aria-activedescendant");
+    activeSuggestionIndex = -1;
+}
+
+function renderSearchSuggestions() {
+    const query = gameSearch.value.trim().toLocaleLowerCase();
+    activeSuggestionIndex = -1;
+    searchSuggestions.replaceChildren();
+    if (!query) {
+        hideSearchSuggestions();
+        return;
+    }
+
+    const matchingGames = games.filter(game => {
+        const categoryMatches = activeCategory === "All" || game.category === activeCategory;
+        return categoryMatches && game.title.toLocaleLowerCase().includes(query);
+    });
+    const seenTitles = new Set();
+    const matches = matchingGames.filter(game => {
+        const title = game.title.toLocaleLowerCase();
+        if (seenTitles.has(title)) return false;
+        seenTitles.add(title);
+        return true;
+    });
+    const startsWith = matches.filter(game => game.title.toLocaleLowerCase().startsWith(query));
+    const contains = matches.filter(game => !game.title.toLocaleLowerCase().startsWith(query));
+    const groups = [
+        { label: `Starts with “${gameSearch.value.trim()}”`, games: startsWith },
+        { label: `Also contains “${gameSearch.value.trim()}”`, games: contains },
+    ];
+    let optionIndex = 0;
+    groups.forEach(group => {
+        if (!group.games.length || optionIndex >= 10) return;
+        const section = document.createElement("div");
+        section.className = "search-suggestion-group";
+        section.setAttribute("role", "group");
+        section.setAttribute("aria-label", group.label);
+        const heading = document.createElement("span");
+        heading.className = "search-suggestion-heading";
+        heading.textContent = group.label;
+        section.append(heading);
+        group.games.slice(0, 10 - optionIndex).forEach(game => {
+            const option = document.createElement("button");
+            option.className = "search-suggestion";
+            option.type = "button";
+            option.id = `searchSuggestion${optionIndex}`;
+            option.dataset.title = game.title;
+            option.setAttribute("role", "option");
+            option.setAttribute("aria-selected", "false");
+            option.tabIndex = -1;
+            option.textContent = game.title;
+            section.append(option);
+            optionIndex += 1;
+        });
+        searchSuggestions.append(section);
+    });
+    searchSuggestions.hidden = optionIndex === 0;
+    gameSearch.setAttribute("aria-expanded", String(optionIndex > 0));
+    gameSearch.removeAttribute("aria-activedescendant");
+}
+
+function selectSearchSuggestion(title) {
+    gameSearch.value = title;
+    hideSearchSuggestions();
+    renderGames();
+    gameSearch.focus();
+}
+
+function updateActiveSearchSuggestion(direction) {
+    const options = [...searchSuggestions.querySelectorAll('[role="option"]')];
+    if (!options.length) return;
+    activeSuggestionIndex = (activeSuggestionIndex + direction + options.length) % options.length;
+    options.forEach((option, index) => {
+        const selected = index === activeSuggestionIndex;
+        option.setAttribute("aria-selected", String(selected));
+        if (selected) {
+            gameSearch.setAttribute("aria-activedescendant", option.id);
+            option.scrollIntoView({ block: "nearest" });
+        }
+    });
+}
+
+function playerNotePath(game) {
+    if (game.notePath) return game.notePath;
+    if (game.maps || game.path?.startsWith("games/Subway Surfers/")) return "games/Subway Surfers";
+    return game.path || "";
+}
+
+function renderPlayerNote(game) {
+    const note = gameNotes[playerNotePath(game)];
+    playerNote.textContent = note ? `Admins added note: ${note}` : DEFAULT_PLAYER_NOTE;
+}
+
+function loadGameNotes() {
+    if (!gameNotesRequest) {
+        gameNotesRequest = fetch("/api/game-notes", { cache: "no-store" })
+            .then(response => {
+                if (!response.ok) throw new Error(`Game notes request failed (${response.status}).`);
+                return response.json();
+            })
+            .then(data => {
+                gameNotes = data.notes && typeof data.notes === "object" ? data.notes : {};
+                return gameNotes;
+            })
+            .catch(error => {
+                gameNotesRequest = null;
+                console.warn("Could not load game notes:", error);
+                return gameNotes;
+            });
+    }
+    return gameNotesRequest;
+}
+
 async function applyCatalogOrder() {
     try {
         const response = await fetch("/api/catalog-order", { cache: "no-store" });
@@ -519,6 +642,11 @@ function openGame(game) {
         return;
     }
 
+    openGameData = game;
+    renderPlayerNote(game);
+    loadGameNotes().then(() => {
+        if (openGameData === game) renderPlayerNote(game);
+    });
     trackGameLaunch(game);
     saveRecent(game);
     lastFocusedElement = document.activeElement;
@@ -553,6 +681,7 @@ function playRandomGame() {
 function closeGame() {
     gameFrame.src = "about:blank";
     gameViewer.hidden = true;
+    openGameData = null;
     document.body.classList.remove("is-playing");
     if (document.fullscreenElement) document.exitFullscreen();
     lastFocusedElement?.focus();
@@ -568,6 +697,7 @@ document.querySelector("#categoryList").addEventListener("click", event => {
         categoryButton.setAttribute("aria-pressed", String(selected));
     });
     renderGames();
+    renderSearchSuggestions();
 });
 
 featuredPlay.addEventListener("click", () => openGame(featuredPicks[featuredIndex].game));
@@ -578,7 +708,34 @@ document.querySelector("#closeFeedback").addEventListener("click", () => feedbac
 feedbackDialog.addEventListener("click", event => {
     if (event.target === feedbackDialog) feedbackDialog.close();
 });
-gameSearch.addEventListener("input", renderGames);
+gameSearch.addEventListener("input", () => {
+    renderGames();
+    renderSearchSuggestions();
+});
+searchSuggestions.addEventListener("click", event => {
+    const option = event.target.closest('[role="option"]');
+    if (option) selectSearchSuggestion(option.dataset.title);
+});
+gameSearch.addEventListener("keydown", event => {
+    if (event.key === "ArrowDown" && !searchSuggestions.hidden) {
+        event.preventDefault();
+        updateActiveSearchSuggestion(1);
+    } else if (event.key === "ArrowUp" && !searchSuggestions.hidden) {
+        event.preventDefault();
+        updateActiveSearchSuggestion(-1);
+    } else if (event.key === "Enter" && activeSuggestionIndex >= 0) {
+        const option = searchSuggestions.querySelectorAll('[role="option"]')[activeSuggestionIndex];
+        if (option) {
+            event.preventDefault();
+            selectSearchSuggestion(option.dataset.title);
+        }
+    } else if (event.key === "Escape") {
+        hideSearchSuggestions();
+    }
+});
+document.addEventListener("click", event => {
+    if (!event.target.closest(".search-control")) hideSearchSuggestions();
+});
 document.querySelector("#backToLibrary").addEventListener("click", closeGame);
 document.querySelector("#closeGame").addEventListener("click", closeGame);
 document.querySelectorAll("[data-close-maps]").forEach(button => button.addEventListener("click", closeMapPicker));
@@ -614,6 +771,7 @@ document.addEventListener("keydown", event => {
 document.querySelector("#gameCount").textContent = String(games.length);
 renderGames();
 renderRecents();
+loadGameNotes();
 loadTrendingGames();
 applyCatalogOrder();
 if (document.documentElement.classList.contains("catalog-intro")) {
@@ -633,6 +791,7 @@ async function applyEditableGameNames() {
             }
         });
         renderGames();
+        renderSearchSuggestions();
         renderRecents();
         loadTrendingGames();
     } catch (error) {

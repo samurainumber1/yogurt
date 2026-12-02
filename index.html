@@ -130,12 +130,15 @@
             </section>
 
             <div class="library-tools">
-                <label class="search-box">
-                    <span aria-hidden="true">⌕</span>
-                    <span class="visually-hidden">Search games</span>
-                    <input id="gameSearch" type="search" placeholder="Search the library..." autocomplete="off">
-                    <kbd>/</kbd>
-                </label>
+                <div class="search-control">
+                    <label class="search-box" for="gameSearch">
+                        <span aria-hidden="true">⌕</span>
+                        <span class="visually-hidden">Search games</span>
+                        <input id="gameSearch" type="search" placeholder="Search the library..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="searchSuggestions">
+                        <kbd>/</kbd>
+                    </label>
+                    <div class="search-suggestions" id="searchSuggestions" role="listbox" aria-label="Game suggestions" hidden></div>
+                </div>
                 <div class="category-list" id="categoryList" role="group" aria-label="Filter games by category">
                     <button class="category-button active" type="button" data-category="All" aria-pressed="true">All games</button>
                     <button class="category-button" type="button" data-category="Arcade" aria-pressed="false">Arcade</button>
@@ -188,7 +191,7 @@
         <div class="player-stage" id="playerStage">
             <iframe id="gameFrame" title="Game" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write"></iframe>
         </div>
-        <p class="player-note">Some games may take a little while to load. Your progress is saved by the game when supported.</p>
+        <p class="player-note" id="playerNote">Some games may take a little while to load. Your progress is saved by the game when supported.</p>
     </section>
 
     <dialog class="feedback-dialog" id="feedbackDialog" aria-labelledby="feedbackTitle" aria-describedby="feedbackIntro">

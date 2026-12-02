@@ -373,6 +373,57 @@ def test_admin_catalog_order_activity_and_confirmed_resets(client):
     ]
 
 
+def test_game_notes_are_publicly_readable_and_admin_managed(client):
+    assert client.get("/api/admin/game-notes").status_code == 401
+    assert client.post(
+        "/api/admin/game-notes",
+        json={"gamePath": "games/ALEX MODS - Space Waves.html", "note": "Try again."},
+    ).status_code == 401
+
+    csrf_token = sign_in_admin(client)
+    headers = {"X-CSRF-Token": csrf_token}
+    games_response = client.get("/api/admin/game-notes")
+    assert games_response.status_code == 200
+    game = next(
+        game for game in games_response.json["games"]
+        if game["path"] == "games/ALEX MODS - Space Waves.html"
+    )
+    assert game["note"] == ""
+
+    saved = client.post(
+        "/api/admin/game-notes",
+        headers=headers,
+        json={"gamePath": game["path"], "note": "  Refresh if it stays black!  "},
+    )
+    assert saved.status_code == 200
+    assert saved.json == {"gamePath": game["path"], "note": "Refresh if it stays black!"}
+    assert client.get("/api/game-notes").json["notes"][game["path"]] == "Refresh if it stays black!"
+    updated_game = next(
+        entry for entry in client.get("/api/admin/game-notes").json["games"]
+        if entry["path"] == game["path"]
+    )
+    assert updated_game["note"] == "Refresh if it stays black!"
+
+    assert client.post(
+        "/api/admin/game-notes",
+        headers=headers,
+        json={"gamePath": game["path"], "note": "x" * 501},
+    ).status_code == 400
+    assert client.post(
+        "/api/admin/game-notes",
+        headers=headers,
+        json={"gamePath": "not-a-game", "note": "Invalid path"},
+    ).status_code == 400
+
+    removed = client.post(
+        "/api/admin/game-notes",
+        headers=headers,
+        json={"gamePath": game["path"], "note": ""},
+    )
+    assert removed.status_code == 200
+    assert game["path"] not in client.get("/api/game-notes").json["notes"]
+
+
 def test_announcement_today_schedule_and_poll_history(client, monkeypatch):
     fixed_now = datetime(2030, 5, 14, 12, 0, tzinfo=timezone.utc).timestamp()
     clock = [fixed_now]
@@ -777,6 +828,7 @@ def test_routes_are_explicit():
         "/admin/logout",
         "/api/catalog-lock",
         "/api/catalog-order",
+        "/api/game-notes",
         "/api/presence",
         "/api/presence/leave",
         "/api/game-view",
@@ -784,6 +836,7 @@ def test_routes_are_explicit():
         "/api/admin/metrics",
         "/api/admin/catalog-lock",
         "/api/admin/catalog-order",
+        "/api/admin/game-notes",
         "/api/admin/activity",
         "/api/admin/reset-analytics",
         "/api/admin/announcement",

@@ -42,11 +42,26 @@ const refreshActivityButton = document.querySelector("#refreshAdminActivity");
 const resetTrendingButton = document.querySelector("#resetTrending");
 const resetAnalyticsButton = document.querySelector("#resetAnalytics");
 const resetStatus = document.querySelector("#resetStatus");
+const manageGameNotesButton = document.querySelector("#manageGameNotes");
+const gameNotesStatus = document.querySelector("#gameNotesStatus");
+const gameNotePickerDialog = document.querySelector("#gameNotePickerDialog");
+const closeGameNotePickerButton = document.querySelector("#closeGameNotePicker");
+const gameNoteSearch = document.querySelector("#gameNoteSearch");
+const gameNoteGameList = document.querySelector("#gameNoteGameList");
+const gameNoteEditorDialog = document.querySelector("#gameNoteEditorDialog");
+const closeGameNoteEditorButton = document.querySelector("#closeGameNoteEditor");
+const gameNoteEditorGame = document.querySelector("#gameNoteEditorGame");
+const gameNoteInput = document.querySelector("#gameNoteInput");
+const gameNoteEditorStatus = document.querySelector("#gameNoteEditorStatus");
+const saveGameNoteButton = document.querySelector("#saveGameNote");
+const clearGameNoteButton = document.querySelector("#clearGameNote");
 let latestMetrics = null;
 let currentPoll = null;
 let currentAnnouncementSchedule = {};
 let pollEditorTouched = false;
 let catalogOrder = [];
+let gameNoteGames = [];
+let selectedGameNote = null;
 
 function updateAnnouncementPreview() {
     const message = announcementInput.value.trim();
@@ -441,6 +456,97 @@ async function saveCatalogOrder() {
     }
 }
 
+function renderGameNoteGames() {
+    const query = gameNoteSearch.value.trim().toLocaleLowerCase();
+    const filtered = gameNoteGames.filter(game => game.title.toLocaleLowerCase().includes(query));
+    if (!filtered.length) {
+        const empty = document.createElement("li");
+        empty.className = "active-pages-empty";
+        empty.textContent = gameNoteGames.length ? "No games match that search." : "No games are available.";
+        gameNoteGameList.replaceChildren(empty);
+        return;
+    }
+
+    gameNoteGameList.replaceChildren(...filtered.map(game => {
+        const item = document.createElement("li");
+        const button = document.createElement("button");
+        button.className = "game-note-game-button";
+        button.type = "button";
+        const title = document.createElement("strong");
+        title.textContent = game.title;
+        const status = document.createElement("span");
+        status.textContent = game.note ? "Edit note" : "Add note";
+        button.append(title, status);
+        button.addEventListener("click", () => openGameNoteEditor(game));
+        item.append(button);
+        return item;
+    }));
+}
+
+async function loadAdminGameNotes() {
+    try {
+        const response = await fetch("/api/admin/game-notes", { cache: "no-store", credentials: "same-origin" });
+        if (response.status === 401) {
+            window.location.replace("/admin/login");
+            return;
+        }
+        if (!response.ok) throw new Error(`Game notes request failed (${response.status}).`);
+        const data = await response.json();
+        if (!Array.isArray(data.games)) throw new Error("Game notes response was invalid.");
+        gameNoteGames = data.games;
+        renderGameNoteGames();
+        gameNotesStatus.textContent = `${gameNoteGames.filter(game => game.note).length} games have admin notes.`;
+    } catch (error) {
+        gameNoteGameList.replaceChildren();
+        const failed = document.createElement("li");
+        failed.className = "active-pages-empty";
+        failed.textContent = "Could not load catalog games.";
+        gameNoteGameList.append(failed);
+        gameNotesStatus.textContent = error.message || "Could not load game notes.";
+        console.error(error);
+    }
+}
+
+function openGameNoteEditor(game) {
+    selectedGameNote = game;
+    gameNoteEditorGame.textContent = game.title;
+    gameNoteInput.value = game.note || "";
+    gameNoteEditorStatus.textContent = "Notes are limited to 500 characters.";
+    gameNotePickerDialog.dataset.returnToPicker = "true";
+    gameNotePickerDialog.close();
+    gameNoteEditorDialog.showModal();
+    gameNoteInput.focus();
+}
+
+async function saveGameNote(note) {
+    if (!selectedGameNote) return;
+    saveGameNoteButton.disabled = true;
+    clearGameNoteButton.disabled = true;
+    try {
+        const response = await fetch("/api/admin/game-notes", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+            body: JSON.stringify({ gamePath: selectedGameNote.path, note }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || `Game note update failed (${response.status}).`);
+        selectedGameNote.note = data.note;
+        renderGameNoteGames();
+        gameNotesStatus.textContent = data.note
+            ? `Saved an admin note for ${selectedGameNote.title}.`
+            : `Removed the admin note for ${selectedGameNote.title}.`;
+        gameNoteEditorDialog.close();
+        await refreshAdminActivity();
+    } catch (error) {
+        gameNoteEditorStatus.textContent = error.message || "Could not save game note.";
+        console.error(error);
+    } finally {
+        saveGameNoteButton.disabled = false;
+        clearGameNoteButton.disabled = false;
+    }
+}
+
 async function refreshAdminActivity() {
     refreshActivityButton.disabled = true;
     try {
@@ -800,6 +906,29 @@ window.addEventListener("resize", () => {
 refreshMetrics();
 loadCatalogOrder();
 refreshAdminActivity();
+manageGameNotesButton.addEventListener("click", async () => {
+    gameNoteSearch.value = "";
+    gameNotePickerDialog.showModal();
+    await loadAdminGameNotes();
+});
+closeGameNotePickerButton.addEventListener("click", () => gameNotePickerDialog.close());
+gameNotePickerDialog.addEventListener("click", event => {
+    if (event.target === gameNotePickerDialog) gameNotePickerDialog.close();
+});
+gameNoteSearch.addEventListener("input", renderGameNoteGames);
+closeGameNoteEditorButton.addEventListener("click", () => gameNoteEditorDialog.close());
+gameNoteEditorDialog.addEventListener("close", () => {
+    if (gameNotePickerDialog.dataset.returnToPicker === "true") {
+        delete gameNotePickerDialog.dataset.returnToPicker;
+        gameNotePickerDialog.showModal();
+        gameNoteSearch.focus();
+    }
+});
+gameNoteEditorDialog.addEventListener("click", event => {
+    if (event.target === gameNoteEditorDialog) gameNoteEditorDialog.close();
+});
+saveGameNoteButton.addEventListener("click", () => saveGameNote(gameNoteInput.value));
+clearGameNoteButton.addEventListener("click", () => saveGameNote(""));
 refreshDashboardButton.addEventListener("click", refreshMetrics);
 saveCatalogOrderButton.addEventListener("click", saveCatalogOrder);
 refreshActivityButton.addEventListener("click", refreshAdminActivity);
