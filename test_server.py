@@ -200,6 +200,8 @@ def test_calculator_is_the_only_default_page(client):
     assert "animation:" not in calculator_css
     calculator_js = (Path(app.root_path) / "assets" / "calculator.js").read_text(encoding="utf-8")
     assert '"6942024421"' in calculator_js
+    assert '"6565"' in calculator_js
+    assert 'window.location.assign("/space-waves")' in calculator_js
     assert 'sessionStorage.removeItem("arcadeUnlocked")' in calculator_js
     assert 'window.location.assign("/scientific-calculator")' in calculator_js
     assert "setTimeout" not in calculator_js
@@ -311,6 +313,64 @@ def test_admin_login_dashboard_and_catalog_lock(client):
     logout = client.post("/admin/logout", data={"csrf_token": csrf_token})
     assert logout.status_code == 302
     assert client.get("/api/admin/metrics").status_code == 401
+
+
+def test_admin_catalog_order_activity_and_confirmed_resets(client):
+    csrf_token = sign_in_admin(client)
+    headers = {"X-CSRF-Token": csrf_token}
+    admin_order = client.get("/api/admin/catalog-order")
+    assert admin_order.status_code == 200
+    entries = admin_order.json["games"]
+    original_order = [game["path"] for game in entries]
+    assert len(original_order) > 5
+
+    reordered = list(reversed(original_order))
+    saved = client.post(
+        "/api/admin/catalog-order",
+        headers=headers,
+        json={"order": reordered},
+    )
+    assert saved.status_code == 200
+    assert client.get("/api/catalog-order").json["order"] == reordered
+    assert client.post(
+        "/api/admin/catalog-order",
+        headers=headers,
+        json={"order": reordered[:-1]},
+    ).status_code == 400
+
+    visitor = str(uuid.uuid4())
+    game_path = "games/ALEX MODS - Space Waves.html"
+    client.post("/api/presence", json={"clientId": visitor, "pagePath": "/calculator"})
+    client.post("/api/game-view", json={"clientId": visitor, "gamePath": game_path})
+    assert any(game["path"] == game_path for game in client.get("/api/trending-games").json["games"])
+
+    reset_trending = client.post(
+        "/api/admin/reset-analytics",
+        headers=headers,
+        json={"type": "trending"},
+    )
+    assert reset_trending.status_code == 200
+    assert client.get("/api/trending-games").json["games"] == []
+
+    reset_analytics = client.post(
+        "/api/admin/reset-analytics",
+        headers=headers,
+        json={"type": "analytics"},
+    )
+    assert reset_analytics.status_code == 200
+    assert client.post(
+        "/api/admin/reset-analytics",
+        headers=headers,
+        json={"type": "everything"},
+    ).status_code == 400
+
+    activity = client.get("/api/admin/activity")
+    assert activity.status_code == 200
+    assert [entry["action"] for entry in activity.json["entries"][:3]] == [
+        "Data reset",
+        "Data reset",
+        "Catalog order",
+    ]
 
 
 def test_announcement_today_schedule_and_poll_history(client, monkeypatch):
@@ -513,6 +573,10 @@ def test_game_assets_are_served(client):
         assert response.status_code == 200
     catalog = (Path(app.root_path) / "assets" / "catalog.js").read_text(encoding="utf-8")
     assert catalog.startswith('\"use strict\";\n\nlet editableGameNames = {};')
+    assert "window.setInterval(updateFeaturedClock, 1000)" in catalog
+    catalog_css = (Path(app.root_path) / "assets" / "catalog.css").read_text(encoding="utf-8")
+    assert "body::before, body::after, .hero-glow, .arrival-cinema, .game-card::after" in catalog_css
+    assert "backdrop-filter: none !important" in catalog_css
     assert 'icon: "👾"' in catalog
     assert 'description: "Guide a triangle through a neon course.' in catalog
     assert '{ title: "Drift Hunters"' in catalog
@@ -712,12 +776,16 @@ def test_routes_are_explicit():
         "/admin/panel",
         "/admin/logout",
         "/api/catalog-lock",
+        "/api/catalog-order",
         "/api/presence",
         "/api/presence/leave",
         "/api/game-view",
         "/api/trending-games",
         "/api/admin/metrics",
         "/api/admin/catalog-lock",
+        "/api/admin/catalog-order",
+        "/api/admin/activity",
+        "/api/admin/reset-analytics",
         "/api/admin/announcement",
         "/api/admin/poll",
         "/api/admin/poll-history",

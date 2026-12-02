@@ -15,6 +15,8 @@ Sign in at `/admin` to manage announcements, polls, and catalog access. Announce
 
 The dashboard shows 30 days of daily anonymous-tab counts and seven-day section trends. The catalog's trending list ranks the five most played games from the last seven UTC days. These analytics begin accumulating after deployment and retain daily records for 30 days; they do not store visitor names or addresses.
 
+Admins can also reorder the game catalog, review a recent activity log, and reset trending or analytics data. Type `6565` in the calculator to open Space Waves directly. Decorative catalog animations, blur, and glow effects are disabled to reduce work on low-powered devices.
+
 ## Space Waves production page
 
 Open <https://yogurt-ws0r.onrender.com/space-waves>. The game assets and connections are restricted to the production site origin.

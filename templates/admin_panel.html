@@ -37,6 +37,9 @@
                 <a href="#analytics">Trends</a>
                 <a href="#alerts">Alerts</a>
                 <a href="#site-controls">Site controls</a>
+                <a href="#catalog-order">Catalog order</a>
+                <a href="#admin-activity">Activity</a>
+                <a href="#data-reset">Data reset</a>
                 <a href="#announcementTitle">Announcement</a>
                 <a href="#pollTitle">Poll</a>
             </nav>
@@ -108,6 +111,40 @@
                 </div>
                 <a class="logout-button" href="/scientific-calculator">Return to catalog</a>
             </div>
+
+            <section class="chart-card admin-feature-card" id="catalog-order" aria-labelledby="catalogOrderTitle">
+                <div class="chart-heading">
+                    <div><h2 id="catalogOrderTitle">Catalog ordering</h2><p>Move games up or down to change their order in the games catalog.</p></div>
+                </div>
+                <ol class="catalog-order-list" id="catalogOrderList">
+                    <li class="active-pages-empty">Loading catalog games…</li>
+                </ol>
+                <div class="admin-feature-footer">
+                    <p class="metric-caption" id="catalogOrderStatus" role="status">Changes are saved only when you press Save order.</p>
+                    <button class="lock-button" id="saveCatalogOrder" type="button">Save order</button>
+                </div>
+            </section>
+
+            <section class="chart-card admin-feature-card" id="admin-activity" aria-labelledby="adminActivityTitle">
+                <div class="chart-heading">
+                    <div><h2 id="adminActivityTitle">Admin activity</h2><p>Recent catalog and site-control changes, newest first.</p></div>
+                    <button class="logout-button" id="refreshAdminActivity" type="button">Refresh log</button>
+                </div>
+                <ol class="activity-log" id="activityLog">
+                    <li class="active-pages-empty">Loading activity…</li>
+                </ol>
+            </section>
+
+            <section class="chart-card admin-feature-card" id="data-reset" aria-labelledby="dataResetTitle">
+                <div class="chart-heading">
+                    <div><h2 id="dataResetTitle">Reset dashboard data</h2><p>These actions permanently clear selected analytics data and cannot be undone.</p></div>
+                </div>
+                <div class="reset-actions">
+                    <button class="logout-button" id="resetTrending" type="button">Reset trending games</button>
+                    <button class="lock-button" id="resetAnalytics" type="button">Reset all analytics</button>
+                </div>
+                <p class="metric-caption" id="resetStatus" role="status">You will be asked to confirm before anything is cleared.</p>
+            </section>
 
             <section class="chart-card announcement-card" id="announcement" aria-labelledby="announcementTitle">
                 <div class="chart-heading">

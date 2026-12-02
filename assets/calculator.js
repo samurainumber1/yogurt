@@ -30,6 +30,13 @@ function unlockCatalog() {
     window.location.assign("/scientific-calculator");
 }
 
+function launchPopularGame() {
+    if (unlockStarted) return;
+    unlockStarted = true;
+    sessionStorage.setItem("arcadeUnlocked", "1");
+    window.location.assign("/space-waves");
+}
+
 function recordUnlockKey(value) {
     if (!/^\d$/.test(value)) {
         unlockSequence = "";
@@ -43,6 +50,10 @@ function recordUnlockKey(value) {
     }
     if (unlockSequence === "2323") {
         unlockCatalog();
+        return true;
+    }
+    if (unlockSequence === "6565") {
+        launchPopularGame();
         return true;
     }
     return false;

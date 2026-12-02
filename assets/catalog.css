@@ -1426,3 +1426,26 @@ body::after {
     .hero-feature.is-flipping .feature-card-current,
     .hero-feature.is-flipping .feature-card-next { animation: none; }
 }
+
+/* Keep the catalog responsive on low-power devices by removing decorative effects. */
+*, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+    filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+body {
+    background: #080b12 !important;
+    background-attachment: scroll !important;
+}
+body::before, body::after, .hero-glow, .arrival-cinema, .game-card::after {
+    display: none !important;
+}
+.game-card, .hero-feature, .feature-card-current, .feature-card-next {
+    transform: none !important;
+    transform-style: flat !important;
+    perspective: none !important;
+    will-change: auto !important;
+}

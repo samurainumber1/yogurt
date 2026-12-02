@@ -315,10 +315,6 @@ function createGameCard(game, index, isRecent = false, isTrending = false) {
     const card = document.createElement("article");
     card.className = "game-card";
     if (isTrending) card.classList.add("is-trending");
-    card.style.animationDelay = `${Math.min(index, 20) * 22}ms`;
-    card.style.setProperty("--card-delay", `${Math.min(index, 34) * 32}ms`);
-    card.style.setProperty("--card-tilt", `${(index % 3 - 1) * 7}deg`);
-    card.style.setProperty("--card-drift", `${(index % 3 - 1) * 38}px`);
 
     const art = document.createElement("div");
     art.className = `game-art art-${game.art}`;
@@ -385,6 +381,26 @@ function renderGames() {
 
     gameGrid.replaceChildren(...filtered.map((game, index) => createGameCard(game, index)));
     emptyState.hidden = filtered.length !== 0;
+}
+
+async function applyCatalogOrder() {
+    try {
+        const response = await fetch("/api/catalog-order", { cache: "no-store" });
+        if (!response.ok) throw new Error(`Catalog order request failed (${response.status}).`);
+        const data = await response.json();
+        if (!Array.isArray(data.order) || !data.order.length) return;
+        const positions = new Map(data.order.map((path, index) => [path, index]));
+        games.sort((left, right) => {
+            const leftPath = left.path || (left.maps ? "games/Subway Surfers" : "");
+            const rightPath = right.path || (right.maps ? "games/Subway Surfers" : "");
+            const leftPosition = positions.has(leftPath) ? positions.get(leftPath) : Number.MAX_SAFE_INTEGER;
+            const rightPosition = positions.has(rightPath) ? positions.get(rightPath) : Number.MAX_SAFE_INTEGER;
+            return leftPosition - rightPosition;
+        });
+        renderGames();
+    } catch (error) {
+        console.warn("Could not load custom catalog order:", error);
+    }
 }
 
 function renderTrendingGames(trending) {
@@ -556,7 +572,7 @@ document.querySelector("#categoryList").addEventListener("click", event => {
 
 featuredPlay.addEventListener("click", () => openGame(featuredPicks[featuredIndex].game));
 randomGameButton.addEventListener("click", playRandomGame);
-window.setInterval(updateFeaturedClock, 50);
+window.setInterval(updateFeaturedClock, 1000);
 document.querySelector("#openFeedback").addEventListener("click", () => feedbackDialog.showModal());
 document.querySelector("#closeFeedback").addEventListener("click", () => feedbackDialog.close());
 feedbackDialog.addEventListener("click", event => {
@@ -599,6 +615,7 @@ document.querySelector("#gameCount").textContent = String(games.length);
 renderGames();
 renderRecents();
 loadTrendingGames();
+applyCatalogOrder();
 if (document.documentElement.classList.contains("catalog-intro")) {
     window.setTimeout(() => document.documentElement.classList.remove("catalog-intro"), 3300);
 }

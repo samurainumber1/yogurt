@@ -34,10 +34,19 @@ const pollStatus = document.querySelector("#pollStatus");
 const pollResults = document.querySelector("#pollResults");
 const pollResultRows = document.querySelector("#pollResultRows");
 const pollHistory = document.querySelector("#pollHistory");
+const catalogOrderList = document.querySelector("#catalogOrderList");
+const catalogOrderStatus = document.querySelector("#catalogOrderStatus");
+const saveCatalogOrderButton = document.querySelector("#saveCatalogOrder");
+const activityLog = document.querySelector("#activityLog");
+const refreshActivityButton = document.querySelector("#refreshAdminActivity");
+const resetTrendingButton = document.querySelector("#resetTrending");
+const resetAnalyticsButton = document.querySelector("#resetAnalytics");
+const resetStatus = document.querySelector("#resetStatus");
 let latestMetrics = null;
 let currentPoll = null;
 let currentAnnouncementSchedule = {};
 let pollEditorTouched = false;
+let catalogOrder = [];
 
 function updateAnnouncementPreview() {
     const message = announcementInput.value.trim();
@@ -366,8 +375,148 @@ refreshPoll();
 refreshPollHistory();
 window.setInterval(refreshPoll, 3000);
 
+function renderCatalogOrder() {
+    catalogOrderList.replaceChildren(...catalogOrder.map((game, index) => {
+        const row = document.createElement("li");
+        row.className = "catalog-order-item";
+        const label = document.createElement("span");
+        label.textContent = `${index + 1}. ${game.title}`;
+        const controls = document.createElement("div");
+        controls.className = "catalog-order-controls";
+        [["Move up", -1], ["Move down", 1]].forEach(([labelText, direction]) => {
+            const button = document.createElement("button");
+            button.className = "logout-button";
+            button.type = "button";
+            button.textContent = labelText;
+            button.disabled = index + direction < 0 || index + direction >= catalogOrder.length;
+            button.setAttribute("aria-label", `${labelText} ${game.title}`);
+            button.addEventListener("click", () => {
+                const nextIndex = index + direction;
+                [catalogOrder[index], catalogOrder[nextIndex]] = [catalogOrder[nextIndex], catalogOrder[index]];
+                renderCatalogOrder();
+                catalogOrderStatus.textContent = "Unsaved changes. Save order to publish them.";
+            });
+            controls.append(button);
+        });
+        row.append(label, controls);
+        return row;
+    }));
+}
+
+async function loadCatalogOrder() {
+    try {
+        const response = await fetch("/api/admin/catalog-order", { cache: "no-store", credentials: "same-origin" });
+        if (response.status === 401) {
+            window.location.replace("/admin/login");
+            return;
+        }
+        if (!response.ok) throw new Error(`Catalog order request failed (${response.status}).`);
+        catalogOrder = (await response.json()).games;
+        renderCatalogOrder();
+        catalogOrderStatus.textContent = `Loaded ${catalogOrder.length} games. Changes are not published until saved.`;
+    } catch (error) {
+        catalogOrderStatus.textContent = "Could not load catalog order.";
+        console.error(error);
+    }
+}
+
+async function saveCatalogOrder() {
+    saveCatalogOrderButton.disabled = true;
+    try {
+        const response = await fetch("/api/admin/catalog-order", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+            body: JSON.stringify({ order: catalogOrder.map(game => game.path) }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || `Catalog order update failed (${response.status}).`);
+        catalogOrderStatus.textContent = `Saved the order of ${data.count} games.`;
+        await refreshAdminActivity();
+    } catch (error) {
+        catalogOrderStatus.textContent = error.message || "Could not save catalog order.";
+        console.error(error);
+    } finally {
+        saveCatalogOrderButton.disabled = false;
+    }
+}
+
+async function refreshAdminActivity() {
+    refreshActivityButton.disabled = true;
+    try {
+        const response = await fetch("/api/admin/activity", { cache: "no-store", credentials: "same-origin" });
+        if (response.status === 401) {
+            window.location.replace("/admin/login");
+            return;
+        }
+        if (!response.ok) throw new Error(`Activity log request failed (${response.status}).`);
+        const data = await response.json();
+        activityLog.replaceChildren();
+        if (!data.entries.length) {
+            const empty = document.createElement("li");
+            empty.className = "active-pages-empty";
+            empty.textContent = "Admin changes will appear here.";
+            activityLog.append(empty);
+            return;
+        }
+        data.entries.forEach(entry => {
+            const item = document.createElement("li");
+            item.className = "activity-log-item";
+            const description = document.createElement("div");
+            const action = document.createElement("strong");
+            const details = document.createElement("span");
+            action.textContent = entry.action;
+            details.textContent = entry.details;
+            description.append(action, details);
+            const time = document.createElement("time");
+            time.dateTime = new Date(entry.createdAt * 1000).toISOString();
+            time.textContent = new Date(entry.createdAt * 1000).toLocaleString();
+            item.append(description, time);
+            activityLog.append(item);
+        });
+    } catch (error) {
+        activityLog.replaceChildren();
+        const failed = document.createElement("li");
+        failed.className = "active-pages-empty";
+        failed.textContent = "Could not load admin activity.";
+        activityLog.append(failed);
+        console.error(error);
+    } finally {
+        refreshActivityButton.disabled = false;
+    }
+}
+
+async function resetDashboardData(type) {
+    const message = type === "analytics"
+        ? "Reset all visitor analytics and traffic history? This cannot be undone."
+        : "Reset trending games history? This cannot be undone.";
+    if (!window.confirm(message)) return;
+    resetAnalyticsButton.disabled = true;
+    resetTrendingButton.disabled = true;
+    try {
+        const response = await fetch("/api/admin/reset-analytics", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
+            body: JSON.stringify({ type }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || `Data reset failed (${response.status}).`);
+        resetStatus.textContent = type === "analytics"
+            ? "Visitor analytics and traffic history have been cleared."
+            : "Trending game history has been cleared.";
+        await Promise.all([refreshMetrics(), refreshAdminActivity()]);
+    } catch (error) {
+        resetStatus.textContent = error.message || "Could not reset dashboard data.";
+        console.error(error);
+    } finally {
+        resetAnalyticsButton.disabled = false;
+        resetTrendingButton.disabled = false;
+    }
+}
+
 function drawDailyTrafficChart(daily) {
-    const bounds = dailyTrafficChart.getBoundingClientRect();
+    const bounds = dailyTrafficChart.parentElement.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
     const scale = window.devicePixelRatio || 1;
     dailyTrafficChart.width = Math.round(bounds.width * scale);
@@ -489,7 +638,7 @@ function renderAlerts(metrics) {
 }
 
 function drawTrafficChart(samples, peak) {
-    const bounds = chart.getBoundingClientRect();
+    const bounds = chart.parentElement.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
 
     const scale = window.devicePixelRatio || 1;
@@ -649,5 +798,11 @@ window.addEventListener("resize", () => {
 });
 
 refreshMetrics();
+loadCatalogOrder();
+refreshAdminActivity();
 refreshDashboardButton.addEventListener("click", refreshMetrics);
+saveCatalogOrderButton.addEventListener("click", saveCatalogOrder);
+refreshActivityButton.addEventListener("click", refreshAdminActivity);
+resetTrendingButton.addEventListener("click", () => resetDashboardData("trending"));
+resetAnalyticsButton.addEventListener("click", () => resetDashboardData("analytics"));
 window.setInterval(refreshMetrics, 15000);

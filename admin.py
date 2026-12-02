@@ -73,6 +73,8 @@ def _initialize_database():
             INSERT OR IGNORE INTO site_settings (name, value)
                 VALUES ('global_announcement_schedule', '{}');
             INSERT OR IGNORE INTO site_settings (name, value)
+                VALUES ('catalog_order', '[]');
+            INSERT OR IGNORE INTO site_settings (name, value)
                 VALUES ('global_poll', '{}');
             CREATE TABLE IF NOT EXISTS poll_votes (
                 poll_id TEXT NOT NULL,
@@ -96,6 +98,12 @@ def _initialize_database():
                 category TEXT NOT NULL,
                 game_path TEXT NOT NULL DEFAULT '',
                 PRIMARY KEY (visit_day, client_id, category, game_path)
+            );
+            CREATE TABLE IF NOT EXISTS admin_activity (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                action TEXT NOT NULL,
+                details TEXT NOT NULL,
+                created_at REAL NOT NULL
             );
             """
         )
@@ -226,6 +234,33 @@ def _catalog_game_paths():
     catalog_path = Path(current_app.root_path) / "assets" / "catalog.js"
     source = catalog_path.read_text(encoding="utf-8")
     return set(re.findall(r'\bpath:\s*"([^"]+)"', source)) | {"games/Subway Surfers"}
+
+
+@lru_cache(maxsize=1)
+def _catalog_game_entries():
+    catalog_path = Path(current_app.root_path) / "assets" / "catalog.js"
+    source = catalog_path.read_text(encoding="utf-8")
+    entries = [
+        {"title": title, "path": game_path}
+        for title, game_path in re.findall(
+            r'\{\s*title:\s*"([^"]+)",\s*path:\s*"([^"]+)"', source
+        )
+    ]
+    entries.append({"title": "Subway Surfers", "path": "games/Subway Surfers"})
+    return entries
+
+
+def _log_admin_action(connection, action, details):
+    connection.execute(
+        "INSERT INTO admin_activity (action, details, created_at) VALUES (?, ?, ?)",
+        (action, details, time.time()),
+    )
+    connection.execute(
+        """
+        DELETE FROM admin_activity
+        WHERE id NOT IN (SELECT id FROM admin_activity ORDER BY id DESC LIMIT 250)
+        """
+    )
 
 
 def _validated_client_id(value):
@@ -402,6 +437,7 @@ def admin_login():
                         "DELETE FROM login_attempts WHERE address_hash = ?",
                         (_address_hash(),),
                     )
+                    _log_admin_action(connection, "Admin login", "Administrator signed in.")
                     session.clear()
                     session["admin_authenticated"] = True
                     session["csrf_token"] = secrets.token_urlsafe(32)
@@ -424,6 +460,8 @@ def admin_logout():
     csrf_error = _require_csrf_token()
     if csrf_error:
         return csrf_error
+    with _connect() as connection:
+        _log_admin_action(connection, "Admin logout", "Administrator signed out.")
     session.clear()
     return redirect(url_for("admin.admin_login"))
 
@@ -433,6 +471,105 @@ def catalog_lock_status():
     with _connect() as connection:
         locked = _catalog_is_locked(connection)
     return jsonify(locked=locked)
+
+
+@admin.get("/api/catalog-order")
+def catalog_order_status():
+    with _connect() as connection:
+        row = connection.execute(
+            "SELECT value FROM site_settings WHERE name = 'catalog_order'"
+        ).fetchone()
+    try:
+        order = json.loads(row["value"] if row else "[]")
+    except (TypeError, ValueError):
+        order = []
+    allowed = {entry["path"] for entry in _catalog_game_entries()}
+    if not isinstance(order, list) or any(path not in allowed for path in order):
+        order = []
+    return jsonify(order=order)
+
+
+@admin.get("/api/admin/catalog-order")
+@_admin_required
+def admin_catalog_order_status():
+    with _connect() as connection:
+        row = connection.execute(
+            "SELECT value FROM site_settings WHERE name = 'catalog_order'"
+        ).fetchone()
+    try:
+        order = json.loads(row["value"] if row else "[]")
+    except (TypeError, ValueError):
+        order = []
+    allowed = {entry["path"] for entry in _catalog_game_entries()}
+    if not isinstance(order, list) or set(order) != allowed or len(order) != len(allowed):
+        order = [entry["path"] for entry in _catalog_game_entries()]
+    by_path = {entry["path"]: entry["title"] for entry in _catalog_game_entries()}
+    return jsonify(games=[{"path": path, "title": by_path[path]} for path in order])
+
+
+@admin.post("/api/admin/catalog-order")
+@_admin_required
+def set_catalog_order():
+    csrf_error = _require_csrf_token()
+    if csrf_error:
+        return csrf_error
+    payload = request.get_json(silent=True) or {}
+    order = payload.get("order")
+    allowed = {entry["path"] for entry in _catalog_game_entries()}
+    if (
+        not isinstance(order, list)
+        or len(order) != len(allowed)
+        or any(not isinstance(path, str) for path in order)
+        or set(order) != allowed
+    ):
+        return jsonify(error="Provide each catalog game exactly once."), 400
+    with _connect() as connection:
+        connection.execute(
+            "UPDATE site_settings SET value = ? WHERE name = 'catalog_order'",
+            (json.dumps(order),),
+        )
+        _log_admin_action(connection, "Catalog order", f"Saved a custom order for {len(order)} games.")
+    return jsonify(saved=True, count=len(order))
+
+
+@admin.get("/api/admin/activity")
+@_admin_required
+def admin_activity():
+    with _connect() as connection:
+        rows = connection.execute(
+            """
+            SELECT action, details, created_at
+            FROM admin_activity ORDER BY id DESC LIMIT 50
+            """
+        ).fetchall()
+    return jsonify(
+        entries=[
+            {"action": row["action"], "details": row["details"], "createdAt": row["created_at"]}
+            for row in rows
+        ]
+    )
+
+
+@admin.post("/api/admin/reset-analytics")
+@_admin_required
+def reset_analytics():
+    csrf_error = _require_csrf_token()
+    if csrf_error:
+        return csrf_error
+    payload = request.get_json(silent=True) or {}
+    reset_type = payload.get("type")
+    if reset_type not in {"analytics", "trending"}:
+        return jsonify(error="Choose analytics or trending data to reset."), 400
+    with _connect() as connection:
+        if reset_type == "analytics":
+            connection.execute("DELETE FROM daily_visits")
+            connection.execute("DELETE FROM traffic_bins")
+            details = "Cleared visitor analytics and traffic history."
+        else:
+            connection.execute("DELETE FROM daily_visits WHERE game_path != ''")
+            details = "Cleared trending game history."
+        _log_admin_action(connection, "Data reset", details)
+    return jsonify(reset=reset_type)
 
 
 @admin.get("/api/announcement")
@@ -784,6 +921,11 @@ def set_catalog_lock():
             "UPDATE site_settings SET value = ? WHERE name = 'catalog_locked'",
             ("1" if locked else "0",),
         )
+        _log_admin_action(
+            connection,
+            "Catalog access",
+            "Locked the games catalog." if locked else "Unlocked the games catalog.",
+        )
     return jsonify(locked=locked)
 
 
@@ -839,6 +981,15 @@ def set_announcement():
             "UPDATE site_settings SET value = ? WHERE name = 'global_announcement_schedule'",
             (json.dumps(schedule),),
         )
+        _log_admin_action(
+            connection,
+            "Announcement",
+            "Cleared the announcement."
+            if not message
+            else "Scheduled an announcement."
+            if schedule
+            else "Published an announcement.",
+        )
     return jsonify(message=message, id=announcement_id, schedule=schedule)
 
 
@@ -867,6 +1018,7 @@ def set_global_poll():
             if isinstance(active_poll, dict) and active_poll.get("id"):
                 _archive_current_poll(connection, active_poll, time.time())
             connection.execute("UPDATE site_settings SET value = '{}' WHERE name = 'global_poll'")
+            _log_admin_action(connection, "Poll", "Ended the active poll.")
         return jsonify(active=False, id="", question="", options=[], counts=[], total=0, myVote=None)
     if len(question) > 180:
         return jsonify(error="Poll questions must be 180 characters or fewer."), 400
@@ -907,6 +1059,7 @@ def set_global_poll():
             "UPDATE site_settings SET value = ? WHERE name = 'global_poll'",
             (json.dumps(poll, ensure_ascii=False),),
         )
+        _log_admin_action(connection, "Poll", "Started a new poll.")
     return jsonify(active=True, **poll)
 
 
