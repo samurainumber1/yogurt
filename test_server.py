@@ -663,6 +663,8 @@ def test_christmas_theme_is_loaded_by_site_pages(client):
     assert effects.status_code == 200
     assert b"christmas-snowfall" in effects.data
     assert b"prefers-reduced-motion" in effects.data
+    assert b"MERRY CHRISTMAS" in effects.data
+    assert b"SEASON'S GREETINGS" in effects.data
 
 
 def test_game_files_and_screenshots_are_proxied_from_r2(client):

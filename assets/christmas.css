@@ -18,7 +18,8 @@ html.christmas-theme body::before {
         radial-gradient(2px 2px at 24px 58px, rgba(255,255,255,.88) 98%, transparent),
         radial-gradient(1.5px 1.5px at 128px 112px, rgba(255,255,255,.72) 98%, transparent),
         radial-gradient(2px 2px at 222px 32px, rgba(255,255,255,.82) 98%, transparent),
-        radial-gradient(1.5px 1.5px at 266px 226px, rgba(255,255,255,.66) 98%, transparent);
+        radial-gradient(1.5px 1.5px at 266px 226px, rgba(255,255,255,.66) 98%, transparent),
+        radial-gradient(2px 2px at 92px 270px, rgba(101,157,175,.72) 98%, transparent);
     animation-duration: 22s !important;
 }
 
@@ -27,7 +28,8 @@ html.christmas-theme body::after {
     background-image:
         radial-gradient(3px 3px at 66px 176px, rgba(220,247,255,.9) 98%, transparent),
         radial-gradient(2.5px 2.5px at 182px 68px, rgba(220,247,255,.8) 98%, transparent),
-        radial-gradient(2px 2px at 276px 258px, rgba(220,247,255,.8) 98%, transparent);
+        radial-gradient(2px 2px at 276px 258px, rgba(220,247,255,.8) 98%, transparent),
+        radial-gradient(2.5px 2.5px at 26px 26px, rgba(232,193,118,.8) 98%, transparent);
     animation-duration: 34s !important;
 }
 
@@ -37,10 +39,76 @@ html.christmas-theme body::after {
 
 html.christmas-theme .site-header {
     border-bottom-color: rgba(211,59,75,.28);
+    background-image:
+        radial-gradient(circle at 7px 7px, #ed5360 0 3px, transparent 3.6px),
+        radial-gradient(circle at 21px 7px, #f3cf6c 0 3px, transparent 3.6px),
+        radial-gradient(circle at 35px 7px, #45c989 0 3px, transparent 3.6px),
+        linear-gradient(180deg, transparent 0 3px, rgba(55,112,74,.9) 3px 4px, transparent 4px);
+    background-repeat: repeat-x;
+    background-size: 42px 13px;
+    background-position: left top;
 }
 
 html.christmas-theme .brand-mark {
     background: var(--accent-gradient);
+}
+
+html.christmas-theme .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+html.christmas-theme .brand::after {
+    padding: 4px 7px;
+    border: 1px solid rgba(211,59,75,.32);
+    border-radius: 999px;
+    color: #d33b4b;
+    background: rgba(211,59,75,.08);
+    content: "MERRY CHRISTMAS";
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    white-space: nowrap;
+}
+
+html.christmas-theme .hero-copy::before {
+    display: table;
+    margin-bottom: 14px;
+    padding: 6px 10px;
+    border: 1px solid rgba(69,201,137,.28);
+    border-radius: 999px;
+    color: #267c4e;
+    background: rgba(69,201,137,.1);
+    content: "🎄  SEASON'S GREETINGS  🎁";
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .1em;
+}
+
+html.christmas-theme .hero-feature,
+html.christmas-theme .calculator {
+    border-color: rgba(69,201,137,.34);
+}
+
+html.christmas-theme .equals-key {
+    background: var(--accent);
+}
+
+html.christmas-theme .equals-key:hover {
+    background: #b52c3b;
+}
+
+@media (max-width: 560px) {
+    html.christmas-theme .brand::after {
+        padding: 2px 4px;
+        content: "🎄";
+        font-size: 12px;
+    }
+
+    html.christmas-theme .hero-copy::before {
+        font-size: 8px;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
