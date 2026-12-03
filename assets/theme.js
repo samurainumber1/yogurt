@@ -1,7 +1,7 @@
 "use strict";
 
 window.themePresets = {
-    christmas: { accent: "#d33b4b", rgb: "211, 59, 75", gradient: "linear-gradient(135deg, #d33b4b, #16824a)" },
+    christmas: { accent: "#c6283c", rgb: "198, 40, 60", gradient: "linear-gradient(135deg, #d73548, #a91f32)" },
     classic: { accent: "#9500ff", rgb: "149, 0, 255", gradient: "linear-gradient(135deg, #9500ff, #5b00d6)" },
     red: { accent: "#ff3b4f", rgb: "255, 59, 79", gradient: "linear-gradient(135deg, #ff3b4f, #a60038)" },
     orange: { accent: "#ff8a00", rgb: "255, 138, 0", gradient: "linear-gradient(135deg, #ff8a00, #ff3d3d)" },

@@ -4,37 +4,32 @@ html.christmas-theme body::after {
     display: block !important;
     position: fixed;
     inset: -300px 0 0;
-    z-index: 9998;
+    z-index: 0;
     pointer-events: none;
     background-repeat: repeat;
-    background-size: 300px 300px;
+    background-size: 430px 430px;
     transform: translate3d(0, 0, 0);
-    animation: christmas-snowfall 22s linear infinite !important;
+    animation: christmas-snowfall 34s linear infinite !important;
+}
+
+html.christmas-theme body {
+    isolation: isolate;
 }
 
 html.christmas-theme body::before {
-    opacity: .48;
+    opacity: .14;
     background-image:
-        radial-gradient(2px 2px at 24px 58px, rgba(255,255,255,.88) 98%, transparent),
-        radial-gradient(1.5px 1.5px at 128px 112px, rgba(255,255,255,.72) 98%, transparent),
-        radial-gradient(2px 2px at 222px 32px, rgba(255,255,255,.82) 98%, transparent),
-        radial-gradient(1.5px 1.5px at 266px 226px, rgba(255,255,255,.66) 98%, transparent),
-        radial-gradient(2px 2px at 92px 270px, rgba(101,157,175,.72) 98%, transparent);
-    animation-duration: 22s !important;
+        radial-gradient(1.5px 1.5px at 24px 58px, rgba(255,255,255,.8) 98%, transparent),
+        radial-gradient(1px 1px at 222px 32px, rgba(255,255,255,.7) 98%, transparent),
+        radial-gradient(1px 1px at 266px 226px, rgba(255,255,255,.6) 98%, transparent);
+    animation-duration: 34s;
 }
 
-html.christmas-theme body::after {
-    opacity: .28;
-    background-image:
-        radial-gradient(3px 3px at 66px 176px, rgba(220,247,255,.9) 98%, transparent),
-        radial-gradient(2.5px 2.5px at 182px 68px, rgba(220,247,255,.8) 98%, transparent),
-        radial-gradient(2px 2px at 276px 258px, rgba(220,247,255,.8) 98%, transparent),
-        radial-gradient(2.5px 2.5px at 26px 26px, rgba(232,193,118,.8) 98%, transparent);
-    animation-duration: 34s !important;
-}
+html.christmas-theme body::after { display: none !important; }
+html.christmas-theme body.is-playing::before { display: none !important; }
 
 @keyframes christmas-snowfall {
-    to { transform: translate3d(0, 300px, 0); }
+    to { transform: translate3d(0, 430px, 0); }
 }
 
 html.christmas-theme .site-header {
@@ -53,6 +48,10 @@ html.christmas-theme .brand-mark {
     background: var(--accent-gradient);
 }
 
+html.christmas-theme .theme-trigger-swatches i:nth-child(1) { --swatch: linear-gradient(135deg, #d73548, #a91f32); }
+html.christmas-theme .theme-trigger-swatches i:nth-child(2) { --swatch: linear-gradient(135deg, #f8fafc, #dce5ed); }
+html.christmas-theme .theme-trigger-swatches i:nth-child(3) { --swatch: linear-gradient(135deg, #319763, #176b43); }
+
 html.christmas-theme .brand {
     display: inline-flex;
     align-items: center;
@@ -61,10 +60,10 @@ html.christmas-theme .brand {
 
 html.christmas-theme .brand::after {
     padding: 4px 7px;
-    border: 1px solid rgba(211,59,75,.32);
+    border: 1px solid rgba(198,40,60,.32);
     border-radius: 999px;
-    color: #d33b4b;
-    background: rgba(211,59,75,.08);
+    color: #c6283c;
+    background: rgba(198,40,60,.08);
     content: "MERRY CHRISTMAS";
     font-size: 8px;
     font-weight: 800;
@@ -76,10 +75,10 @@ html.christmas-theme .hero-copy::before {
     display: table;
     margin-bottom: 14px;
     padding: 6px 10px;
-    border: 1px solid rgba(69,201,137,.28);
+    border: 1px solid rgba(49,151,99,.3);
     border-radius: 999px;
-    color: #267c4e;
-    background: rgba(69,201,137,.1);
+    color: #176b43;
+    background: rgba(49,151,99,.09);
     content: "🎄  SEASON'S GREETINGS  🎁";
     font-size: 9px;
     font-weight: 800;
@@ -88,7 +87,7 @@ html.christmas-theme .hero-copy::before {
 
 html.christmas-theme .hero-feature,
 html.christmas-theme .calculator {
-    border-color: rgba(69,201,137,.34);
+    border-color: rgba(49,151,99,.32);
 }
 
 html.christmas-theme .equals-key {

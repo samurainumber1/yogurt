@@ -663,6 +663,8 @@ def test_christmas_theme_is_loaded_by_site_pages(client):
     assert effects.status_code == 200
     assert b"christmas-snowfall" in effects.data
     assert b"prefers-reduced-motion" in effects.data
+    assert b"body.is-playing::before { display: none !important; }" in effects.data
+    assert b"z-index: 0;" in effects.data
     assert b"MERRY CHRISTMAS" in effects.data
     assert b"SEASON'S GREETINGS" in effects.data
 
