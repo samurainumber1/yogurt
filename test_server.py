@@ -735,8 +735,11 @@ def test_catalog_archive_controls_and_inspector_are_available(client):
         b'id="gameDetailsDialog"',
         b'id="inspectorPlay"',
         b'id="resultsCount"',
+        b'id="featuredArtwork"',
+        b'id="featuredDescription"',
     ):
         assert selector in page.data
+    assert b'id="featuredScreenshot"' not in page.data
     assert b"assets/archive.css" in page.data
 
     catalog = (Path(app.root_path) / "assets" / "catalog.js").read_text(encoding="utf-8")
@@ -744,6 +747,8 @@ def test_catalog_archive_controls_and_inspector_are_available(client):
     assert 'gameGrid.classList.toggle("archive-index-view", isIndex)' in catalog
     assert 'event.key.toLowerCase() === "k"' in catalog
     assert "function openGameDetails(game, trigger)" in catalog
+    assert "featuredIcon.textContent = pick.game.icon" in catalog
+    assert "preloadFeaturedScreenshot" not in catalog
 
 
 def test_christmas_theme_is_loaded_by_site_pages(client):

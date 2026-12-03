@@ -121,10 +121,10 @@ function getFeaturedGame(title) {
 }
 
 const featuredPicks = [
-    { game: getFeaturedGame("Space Waves"), screenshot: "screenshots/Spacewaves.png" },
-    { game: getFeaturedGame("3D Flight Simulator"), screenshot: "screenshots/3dFlightSim.png" },
-    { game: getFeaturedGame("Slope"), screenshot: "screenshots/Slope.png" },
-    { game: getFeaturedGame("Paper.io 2"), screenshot: "screenshots/Paperio2.png" }
+    { game: getFeaturedGame("Space Waves") },
+    { game: getFeaturedGame("3D Flight Simulator") },
+    { game: getFeaturedGame("Slope") },
+    { game: getFeaturedGame("Paper.io 2") }
 ];
 
 const subwayMaps = [
@@ -167,8 +167,12 @@ const themePicker = document.querySelector("#themePalette");
 const themeTrigger = document.querySelector("#themeTrigger");
 const heroFeature = document.querySelector(".hero-feature");
 const randomGameButton = document.querySelector("#randomGame");
-const featuredScreenshot = document.querySelector("#featuredScreenshot");
+const featuredArtwork = document.querySelector("#featuredArtwork");
+const featuredIcon = document.querySelector("#featuredIcon");
+const featuredArtIndex = document.querySelector("#featuredArtIndex");
+const featuredKicker = document.querySelector("#featuredKicker");
 const featuredTitle = document.querySelector("#featuredTitle");
+const featuredDescription = document.querySelector("#featuredDescription");
 const featuredNextTitle = document.querySelector("#featuredNextTitle");
 const featuredPlay = document.querySelector("#featuredPlay");
 const featuredCountdown = document.querySelector("#featuredCountdown");
@@ -192,23 +196,21 @@ let gameNotesRequest = null;
 let openGameData = null;
 const DEFAULT_PLAYER_NOTE = "Some games may take a little while to load. Your progress is saved by the game when supported.";
 
-function preloadFeaturedScreenshot(index) {
-    const image = new Image();
-    image.src = featuredPicks[index].screenshot;
-}
-
-preloadFeaturedScreenshot((featuredIndex + 1) % featuredPicks.length);
-
 function updateFeaturedPick(index) {
     const pick = featuredPicks[index];
-    featuredScreenshot.src = pick.screenshot;
+    featuredArtwork.className = `feature-art archive-feature-art art-${pick.game.art || "sci-fi"}`;
+    featuredIcon.textContent = pick.game.icon || "🎮";
+    featuredArtIndex.textContent = `ENTRY ${String(index + 1).padStart(2, "0")}`;
+    featuredKicker.textContent = `${pick.game.category || "GAME"} · FEATURED ENTRY`;
     featuredTitle.textContent = pick.game.title;
+    featuredDescription.textContent = pick.game.description || "A featured game from the collection.";
     featuredPlay.setAttribute("aria-label", `Play ${pick.game.title}`);
     featuredIndex = index;
     const nextIndex = (index + 1) % featuredPicks.length;
     featuredNextTitle.textContent = featuredPicks[nextIndex].game.title;
-    preloadFeaturedScreenshot(nextIndex);
 }
+
+updateFeaturedPick(featuredIndex);
 
 function updateFeaturedCountdown() {
     const elapsed = 1 - featuredRemainingMs / FEATURED_ROTATION_MS;
@@ -384,7 +386,7 @@ function createGameCard(game, index, isRecent = false, isTrending = false) {
     playButton.type = "button";
     playButton.setAttribute("aria-label", `${game.maps ? "Choose a map for" : "Play"} ${game.title}`);
     const playLabel = document.createElement("span");
-    playLabel.textContent = game.maps ? "CHOOSE A CITY" : "PLAY GAME";
+    playLabel.textContent = game.maps ? "CHOOSE CITY" : "PLAY GAME";
     const arrow = document.createElement("span");
     arrow.setAttribute("aria-hidden", "true");
     arrow.textContent = "↗";

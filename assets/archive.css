@@ -291,12 +291,12 @@
 }
 
 .archive-masthead {
-    min-height: 144px;
+    min-height: 210px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 380px);
+    grid-template-columns: minmax(0, 1fr) minmax(390px, 460px);
     align-items: center;
-    gap: 30px;
-    padding: 2px 0 19px;
+    gap: 26px;
+    padding: 6px 0 20px;
     border-bottom: 1px solid var(--archive-rule);
 }
 
@@ -334,7 +334,7 @@
 }
 
 .archive-feature .feature-stack {
-    height: 116px;
+    height: 190px;
     padding: 0;
 }
 
@@ -351,7 +351,7 @@
     position: static;
     overflow: hidden;
     display: grid;
-    grid-template-columns: 42% minmax(0, 1fr);
+    grid-template-columns: 43% minmax(0, 1fr);
     align-items: stretch;
     border: 0;
     border-radius: 0;
@@ -367,41 +367,72 @@
     border: 0;
     border-right: 1px solid var(--archive-rule);
     border-radius: 0;
-    background: #1c2526;
 }
 
-.archive-feature .feature-screenshot {
-    width: 100%;
-    height: 100%;
-    display: block;
-    object-fit: cover;
-    opacity: .76;
+.archive-feature.hero-feature .feature-art {
+    background:
+        linear-gradient(140deg, rgba(255,255,255,.07), transparent 58%),
+        linear-gradient(145deg, var(--art-a, #34413f), var(--art-b, #171d1b));
+}
+
+.archive-feature-art.art-racing-alt,
+.archive-feature-art.art-rhythm {
+    --art-a: #3b5556;
+    --art-b: #171d20;
+}
+
+.archive-feature.hero-feature .feature-art::before {
+    inset: 0;
+    opacity: .6;
+    background: repeating-linear-gradient(135deg, transparent 0 16px, rgba(255,255,255,.055) 17px 18px, transparent 19px 34px);
+    mask-image: linear-gradient(90deg, transparent, #000);
+}
+
+.archive-feature-art-index {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 1;
+    color: rgba(255,255,255,.78);
+    font: 9px ui-monospace, SFMono-Regular, Consolas, monospace;
+    letter-spacing: .12em;
+}
+
+.archive-feature-icon {
+    z-index: 1;
+    color: #fff;
+    font-size: clamp(54px, 5vw, 78px);
+    line-height: 1;
+    text-shadow: 0 5px 16px rgba(0,0,0,.24);
 }
 
 .archive-feature .feature-label {
-    left: 8px;
-    bottom: 7px;
+    top: auto;
+    left: 12px;
+    bottom: 11px;
     padding: 4px 5px;
-    border: 1px solid rgba(255,255,255,.25);
+    border: 1px solid rgba(255,255,255,.24);
     border-radius: 2px;
     color: #fff;
     background: rgba(8,11,13,.75);
-    font-size: 7px;
+    font-size: 8px;
 }
 
 .archive-feature .feature-caption {
     min-width: 0;
     display: flex;
-    align-items: center;
-    gap: 5px;
-    padding: 12px;
+    align-items: stretch;
+    flex-direction: column;
+    justify-content: center;
+    gap: 13px;
+    padding: 18px;
     background: transparent;
 }
 
 .archive-feature .feature-caption > div {
     min-width: 0;
     display: grid;
-    gap: 6px;
+    gap: 8px;
 }
 
 .archive-feature .feature-kicker {
@@ -413,20 +444,48 @@
 .archive-feature .feature-caption strong {
     overflow: hidden;
     color: var(--archive-paper);
-    font: 600 15px/1.2 "Space Grotesk", "Segoe UI", sans-serif;
+    font: 600 22px/1.08 "Space Grotesk", "Segoe UI", sans-serif;
     text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+}
+
+.archive-feature-copy p {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 0;
+    color: #b4bcb6;
+    font-size: 11px;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
 }
 
 .archive-feature .feature-arrow {
-    width: 31px;
-    height: 31px;
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     flex: 0 0 auto;
-    margin-left: auto;
+    gap: 10px;
+    padding: 0 11px;
     border: 1px solid rgba(var(--accent-rgb), .45);
-    border-radius: 4px;
+    border-radius: 3px;
     color: var(--accent);
     background: var(--archive-accent-wash);
+    cursor: pointer;
+    font: 700 9px ui-monospace, SFMono-Regular, Consolas, monospace;
+    letter-spacing: .08em;
+}
+
+.archive-feature .feature-arrow span:first-child {
+    min-width: 0;
+}
+
+.archive-feature .feature-arrow span:last-child {
+    flex: 0 0 auto;
+    font-size: 16px;
 }
 
 .archive-shelf {
@@ -565,7 +624,7 @@
 }
 
 .archive-cover.game-art {
-    height: 111px;
+    height: 132px;
     overflow: hidden;
     border: 0;
     border-bottom: 1px solid var(--archive-rule);
@@ -631,14 +690,14 @@
 
 .archive-card-copy {
     min-width: 0;
-    padding: 8px 9px 9px;
+    padding: 10px 10px 11px;
 }
 
 .archive-card-meta {
     overflow: hidden;
-    margin-bottom: 5px;
+    margin-bottom: 7px;
     color: var(--accent);
-    font: 7px ui-monospace, SFMono-Regular, Consolas, monospace;
+    font: 8px ui-monospace, SFMono-Regular, Consolas, monospace;
     letter-spacing: .06em;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -646,24 +705,26 @@
 
 .archive-card h3 {
     overflow: hidden;
-    margin: 0 0 7px;
+    min-height: 36px;
+    margin: 0 0 8px;
     color: var(--archive-paper);
-    font: 600 12px/1.3 "Space Grotesk", "Segoe UI", sans-serif;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font: 600 14px/1.28 "Space Grotesk", "Segoe UI", sans-serif;
 }
 
 .archive-title-button {
+    width: 100%;
     max-width: 100%;
     overflow: hidden;
+    display: -webkit-box;
     padding: 0;
     border: 0;
     color: inherit;
     background: transparent;
     cursor: pointer;
     text-align: left;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
 }
 
 .archive-title-button:hover {
@@ -671,14 +732,26 @@
 }
 
 .archive-card .play-button {
-    min-height: 28px;
-    padding: 0 7px;
+    width: 100%;
+    min-width: 0;
+    min-height: 38px;
+    gap: 8px;
+    padding: 0 10px;
     border-color: var(--archive-rule);
     border-radius: 3px;
     color: #d3d8d2;
     background: rgba(255,255,255,.02);
-    font: 600 8px ui-monospace, SFMono-Regular, Consolas, monospace;
+    font: 700 9px ui-monospace, SFMono-Regular, Consolas, monospace;
     letter-spacing: .045em;
+    white-space: nowrap;
+}
+
+.archive-card .play-button span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    flex: 1 1 auto;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .archive-card .play-button:hover {
@@ -688,6 +761,11 @@
 }
 
 .archive-card .play-button span:last-child {
+    width: 24px;
+    height: 24px;
+    display: grid;
+    flex: 0 0 24px;
+    place-items: center;
     color: var(--accent);
 }
 
@@ -698,11 +776,11 @@
 }
 
 .archive-index-view .archive-card {
-    min-height: 61px;
+    min-height: 82px;
     display: grid;
-    grid-template-columns: 76px minmax(0, 1fr) 116px;
+    grid-template-columns: 90px minmax(0, 1fr) minmax(150px, 180px);
     align-items: center;
-    gap: 12px;
+    gap: 14px;
 }
 
 .archive-index-view .archive-cover-button {
@@ -711,13 +789,13 @@
 
 .archive-index-view .archive-cover.game-art {
     height: 100%;
-    min-height: 59px;
+    min-height: 80px;
     border-right: 1px solid var(--archive-rule);
     border-bottom: 0;
 }
 
 .archive-index-view .archive-cover .art-icon {
-    font-size: 27px;
+    font-size: 32px;
 }
 
 .archive-index-view .archive-cover .art-category {
@@ -725,21 +803,23 @@
 }
 
 .archive-index-view .archive-card-copy {
-    padding: 7px 0;
+    padding: 8px 0;
 }
 
 .archive-index-view .archive-card-meta {
-    margin-bottom: 3px;
+    margin-bottom: 5px;
 }
 
 .archive-index-view .archive-card h3 {
+    min-height: 0;
     margin: 0;
-    font-size: 13px;
+    font-size: 15px;
 }
 
 .archive-index-view .archive-card .play-button {
-    width: calc(100% - 10px);
-    margin-right: 10px;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
 }
 
 .archive-page .empty-state {
@@ -913,8 +993,8 @@
         gap: 20px;
     }
     .archive-masthead {
-        grid-template-columns: minmax(0, 1fr) minmax(260px, 330px);
-        gap: 18px;
+        grid-template-columns: minmax(0, 1fr) minmax(250px, 320px);
+        gap: 14px;
     }
     .archive-page .archive-grid.game-grid {
         grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
@@ -974,20 +1054,23 @@
         padding-block: 19px;
     }
     .archive-feature .feature-stack {
-        height: 100px;
+        height: 164px;
     }
     .archive-feature .feature-card-current {
-        grid-template-columns: 35% minmax(0, 1fr);
+        grid-template-columns: 37% minmax(0, 1fr);
     }
     .archive-page .archive-grid.game-grid {
         grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     }
+    .archive-page .archive-grid.archive-index-view {
+        grid-template-columns: minmax(0, 1fr);
+    }
     .archive-index-view .archive-card {
-        grid-template-columns: 66px minmax(0, 1fr) 98px;
-        gap: 8px;
+        grid-template-columns: 72px minmax(0, 1fr) minmax(128px, 160px);
+        gap: 10px;
     }
     .archive-index-view .archive-card .play-button {
-        font-size: 7px;
+        font-size: 8px;
     }
     .archive-page .site-footer {
         width: calc(100% - 32px);
@@ -1005,11 +1088,49 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
     }
+    .archive-page .archive-grid.archive-index-view {
+        grid-template-columns: minmax(0, 1fr);
+    }
     .archive-cover.game-art {
         height: 95px;
     }
     .archive-rail .archive-card {
         flex-basis: 155px;
+    }
+    .archive-feature .feature-stack {
+        height: 154px;
+    }
+    .archive-feature .feature-card-current {
+        grid-template-columns: 34% minmax(0, 1fr);
+    }
+    .archive-feature .feature-caption {
+        gap: 8px;
+        padding: 11px;
+    }
+    .archive-feature .feature-caption strong {
+        font-size: 18px;
+    }
+    .archive-feature-copy p {
+        font-size: 10px;
+    }
+    .archive-index-view .archive-card {
+        grid-template-columns: 52px minmax(0, 1fr) minmax(98px, 34%);
+        gap: 7px;
+    }
+    .archive-index-view .archive-cover.game-art {
+        min-height: 78px;
+    }
+    .archive-index-view .archive-card .play-button {
+        min-height: 38px;
+        gap: 4px;
+        padding-inline: 5px;
+        font-size: 7px;
+        letter-spacing: 0;
+    }
+    .archive-index-view .archive-card .play-button span:last-child {
+        width: 20px;
+        height: 20px;
+        flex-basis: 20px;
     }
     .archive-library-heading h2 {
         font-size: 18px;
