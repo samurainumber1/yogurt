@@ -18,6 +18,9 @@ const siteAlerts = document.querySelector("#siteAlerts");
 const csrfToken = document.querySelector('meta[name="csrf-token"]').content;
 const announcementInput = document.querySelector("#announcementInput");
 const announcementTime = document.querySelector("#announcementTime");
+const announcementDurationEnabled = document.querySelector("#announcementDurationEnabled");
+const announcementDuration = document.querySelector("#announcementDuration");
+const announcementDurationUnit = document.querySelector("#announcementDurationUnit");
 const announcementPreview = document.querySelector("#announcementPreview");
 const announcementLength = document.querySelector("#announcementLength");
 const announcementWarning = document.querySelector("#announcementWarning");
@@ -28,6 +31,9 @@ const pollQuestion = document.querySelector("#pollQuestion");
 const pollOptions = document.querySelector("#pollOptions");
 const addPollOption = document.querySelector("#addPollOption");
 const pollCloseTime = document.querySelector("#pollCloseTime");
+const pollDurationEnabled = document.querySelector("#pollDurationEnabled");
+const pollDuration = document.querySelector("#pollDuration");
+const pollDurationUnit = document.querySelector("#pollDurationUnit");
 const pollSend = document.querySelector("#pollSend");
 const pollClear = document.querySelector("#pollClear");
 const pollStatus = document.querySelector("#pollStatus");
@@ -112,21 +118,61 @@ function populateTodayTimes(select, emptyLabel) {
     if ([...select.options].some(option => option.value === selected)) select.value = selected;
 }
 
-function createTodaySchedule(select) {
+function createTodaySchedule(select, durationSeconds = null) {
     if (!select.value) return null;
     const [hours, minutes] = select.value.split(":").map(Number);
     const now = new Date();
     const startsAt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0, 0);
     if (startsAt <= now) throw new Error("Choose a time later today.");
     const expiresAt = new Date(startsAt);
-    expiresAt.setDate(expiresAt.getDate() + 1);
-    expiresAt.setHours(0, 0, 0, 0);
+    if (durationSeconds !== null) {
+        expiresAt.setTime(startsAt.getTime() + durationSeconds * 1000);
+    } else {
+        expiresAt.setDate(expiresAt.getDate() + 1);
+        expiresAt.setHours(0, 0, 0, 0);
+    }
     return {
         localDate: localDateString(now),
         timezoneOffset: now.getTimezoneOffset(),
         startsAt: localDateTimeString(startsAt),
         expiresAt: localDateTimeString(expiresAt),
     };
+}
+
+function updateDurationControls(enabled, amount, unit) {
+    amount.disabled = !enabled.checked;
+    unit.disabled = !enabled.checked;
+}
+
+function getDurationSeconds(enabled, amount, unit) {
+    if (!enabled.checked) return null;
+    const value = Number(amount.value);
+    const seconds = value * (unit.value === "minutes" ? 60 : 1);
+    if (!Number.isInteger(value) || value < 1 || seconds > 7 * 24 * 60 * 60) {
+        throw new Error("Choose a duration between 1 second and 7 days.");
+    }
+    return seconds;
+}
+
+function setDurationValue(enabled, amount, unit, durationSeconds) {
+    if (!Number.isInteger(durationSeconds) || durationSeconds < 1) {
+        enabled.checked = false;
+        updateDurationControls(enabled, amount, unit);
+        return;
+    }
+    const useMinutes = durationSeconds % 60 === 0;
+    unit.value = useMinutes ? "minutes" : "seconds";
+    amount.value = String(useMinutes ? durationSeconds / 60 : durationSeconds);
+    enabled.checked = true;
+    updateDurationControls(enabled, amount, unit);
+}
+
+function formatDuration(durationSeconds) {
+    if (durationSeconds % 60 === 0) {
+        const minutes = durationSeconds / 60;
+        return `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
+    }
+    return `${durationSeconds} ${durationSeconds === 1 ? "second" : "seconds"}`;
 }
 
 function formatLocalTime(timestamp) {
@@ -137,23 +183,32 @@ async function saveAnnouncement(message) {
     announcementSend.disabled = true;
     announcementClear.disabled = true;
     try {
-        const schedule = message.trim() ? createTodaySchedule(announcementTime) : null;
+        const durationSeconds = message.trim()
+            ? getDurationSeconds(announcementDurationEnabled, announcementDuration, announcementDurationUnit)
+            : null;
+        const schedule = message.trim() ? createTodaySchedule(announcementTime, durationSeconds) : null;
         const response = await fetch("/api/admin/announcement", {
             method: "POST",
             credentials: "same-origin",
             headers: { "Content-Type": "application/json", "X-CSRF-Token": csrfToken },
-            body: JSON.stringify({ message, schedule }),
+            body: JSON.stringify({ message, schedule, durationSeconds }),
         });
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || `Announcement update failed (${response.status}).`);
         announcementInput.value = data.message;
         currentAnnouncementSchedule = data.schedule || {};
         updateAnnouncementPreview();
+        if (!data.message) {
+            announcementDurationEnabled.checked = false;
+            updateDurationControls(announcementDurationEnabled, announcementDuration, announcementDurationUnit);
+        }
         announcementStatus.textContent = !data.message
             ? "Announcement cleared."
             : data.schedule?.startsAt
-                ? `Announcement scheduled for ${formatLocalTime(data.schedule.startsAt)} today; it expires at local midnight.`
-                : "Announcement is live across the site.";
+                ? `Announcement scheduled for ${formatLocalTime(data.schedule.startsAt)} today; it ${durationSeconds ? `expires after ${formatDuration(durationSeconds)}` : "expires at local midnight"}.`
+                : durationSeconds
+                    ? `Announcement is live across the site and expires after ${formatDuration(durationSeconds)}.`
+                    : "Announcement is live across the site.";
         renderAlerts(latestMetrics);
     } catch (error) {
         announcementStatus.textContent = error.message || "Could not update announcement.";
@@ -176,6 +231,12 @@ async function loadAnnouncement() {
         announcementInput.value = data.message || "";
         currentAnnouncementSchedule = data.schedule || {};
         updateAnnouncementPreview();
+        setDurationValue(
+            announcementDurationEnabled,
+            announcementDuration,
+            announcementDurationUnit,
+            currentAnnouncementSchedule.durationSeconds
+        );
         const startsAt = currentAnnouncementSchedule.startsAt;
         const expiresAt = currentAnnouncementSchedule.expiresAt;
         if (startsAt && startsAt > Date.now() / 1000) {
@@ -246,10 +307,18 @@ function renderPoll(poll) {
     if (!pollEditorTouched) {
         pollQuestion.value = poll.question;
         renderPollOptions(poll.options);
-        if (poll.closesAt) {
+        if (poll.durationSeconds) {
+            setDurationValue(pollDurationEnabled, pollDuration, pollDurationUnit, poll.durationSeconds);
+            pollCloseTime.value = "";
+        } else {
+            setDurationValue(pollDurationEnabled, pollDuration, pollDurationUnit, null);
+        }
+        if (poll.closesAt && !poll.durationSeconds) {
             const closeTime = new Date(poll.closesAt * 1000);
             const value = `${String(closeTime.getHours()).padStart(2, "0")}:${String(closeTime.getMinutes()).padStart(2, "0")}`;
             if ([...pollCloseTime.options].some(option => option.value === value)) pollCloseTime.value = value;
+        } else if (!poll.durationSeconds) {
+            pollCloseTime.value = "";
         }
     }
     pollResultRows.replaceChildren(...poll.options.map((option, index) => {
@@ -271,7 +340,9 @@ function renderPoll(poll) {
         row.append(heading, track);
         return row;
     }));
-    const closingLabel = poll.closesAt ? ` · closes at ${formatLocalTime(poll.closesAt)}` : "";
+    const closingLabel = poll.durationSeconds
+        ? ` · duration ${formatDuration(poll.durationSeconds)}`
+        : poll.closesAt ? ` · closes at ${formatLocalTime(poll.closesAt)}` : "";
     pollStatus.textContent = `Poll is live · ${poll.total} ${poll.total === 1 ? "vote" : "votes"}${closingLabel}. Results update automatically.`;
     document.querySelector("#pollVoteTotal").textContent = `${poll.total} ${poll.total === 1 ? "vote" : "votes"}`;
     renderAlerts(latestMetrics);
@@ -329,7 +400,10 @@ async function savePoll(question) {
     pollSend.disabled = true;
     pollClear.disabled = true;
     try {
-        const closeTime = pollCloseTime.value ? createTodaySchedule(pollCloseTime) : null;
+        const durationSeconds = question.trim()
+            ? getDurationSeconds(pollDurationEnabled, pollDuration, pollDurationUnit)
+            : null;
+        const closeTime = pollCloseTime.value && durationSeconds === null ? createTodaySchedule(pollCloseTime) : null;
         const response = await fetch("/api/admin/poll", {
             method: "POST",
             credentials: "same-origin",
@@ -340,6 +414,7 @@ async function savePoll(question) {
                 closesAt: closeTime ? closeTime.startsAt : null,
                 localDate: closeTime ? closeTime.localDate : null,
                 timezoneOffset: closeTime ? closeTime.timezoneOffset : null,
+                durationSeconds,
             }),
         });
         const data = await response.json();
@@ -349,12 +424,16 @@ async function savePoll(question) {
             renderPollOptions(data.options);
             pollEditorTouched = false;
             pollCloseTime.value = "";
+            pollDurationEnabled.checked = false;
+            updateDurationControls(pollDurationEnabled, pollDuration, pollDurationUnit);
             pollStatus.textContent = "Poll is live · waiting for votes.";
             await refreshPoll();
         } else {
             pollQuestion.value = "";
             renderPollOptions(["", ""]);
             pollCloseTime.value = "";
+            pollDurationEnabled.checked = false;
+            updateDurationControls(pollDurationEnabled, pollDuration, pollDurationUnit);
             pollEditorTouched = false;
             renderPoll(data);
             pollStatus.textContent = "Poll ended.";
@@ -374,6 +453,23 @@ announcementSend.addEventListener("click", () => saveAnnouncement(announcementIn
 announcementClear.addEventListener("click", () => saveAnnouncement(""));
 populateTodayTimes(announcementTime, "Publish now");
 populateTodayTimes(pollCloseTime, "No automatic close");
+updateDurationControls(announcementDurationEnabled, announcementDuration, announcementDurationUnit);
+updateDurationControls(pollDurationEnabled, pollDuration, pollDurationUnit);
+announcementDurationEnabled.addEventListener("change", () => updateDurationControls(announcementDurationEnabled, announcementDuration, announcementDurationUnit));
+pollDurationEnabled.addEventListener("change", () => {
+    updateDurationControls(pollDurationEnabled, pollDuration, pollDurationUnit);
+    if (pollDurationEnabled.checked) pollCloseTime.value = "";
+    pollEditorTouched = true;
+});
+pollCloseTime.addEventListener("change", () => {
+    if (pollCloseTime.value) {
+        pollDurationEnabled.checked = false;
+        updateDurationControls(pollDurationEnabled, pollDuration, pollDurationUnit);
+    }
+    pollEditorTouched = true;
+});
+pollDuration.addEventListener("input", () => { pollEditorTouched = true; });
+pollDurationUnit.addEventListener("change", () => { pollEditorTouched = true; });
 renderPollOptions(["", ""]);
 updateAnnouncementPreview();
 loadAnnouncement();

@@ -714,13 +714,13 @@ def _poll_snapshot(connection, voter_id=""):
         poll = {}
     poll_id = poll.get("id", "") if isinstance(poll, dict) else ""
     if not poll_id:
-        return {"active": False, "id": "", "question": "", "options": [], "counts": [], "total": 0, "myVote": None, "closesAt": None}
+        return {"active": False, "id": "", "question": "", "options": [], "counts": [], "total": 0, "myVote": None, "closesAt": None, "durationSeconds": None}
     closes_at = poll.get("closesAt")
     now = time.time()
     if isinstance(closes_at, (int, float)) and now >= closes_at:
         _archive_current_poll(connection, poll, closes_at)
         connection.execute("UPDATE site_settings SET value = '{}' WHERE name = 'global_poll'")
-        return {"active": False, "id": "", "question": "", "options": [], "counts": [], "total": 0, "myVote": None, "closesAt": None}
+        return {"active": False, "id": "", "question": "", "options": [], "counts": [], "total": 0, "myVote": None, "closesAt": None, "durationSeconds": None}
     options = poll.get("options", [])
     if not isinstance(options, list):
         options = []
@@ -748,6 +748,7 @@ def _poll_snapshot(connection, voter_id=""):
         "total": sum(counts),
         "myVote": vote,
         "closesAt": closes_at,
+        "durationSeconds": poll.get("durationSeconds"),
     }
 
 
@@ -1015,6 +1016,14 @@ def set_announcement():
     message = message.strip()
     if len(message) > 500:
         return jsonify(error="Announcements must be 500 characters or fewer."), 400
+    duration_seconds = payload.get("durationSeconds")
+    if message and duration_seconds is not None:
+        if (
+            isinstance(duration_seconds, bool)
+            or not isinstance(duration_seconds, int)
+            or not 1 <= duration_seconds <= 7 * 24 * 60 * 60
+        ):
+            return jsonify(error="Announcement duration must be between 1 second and 7 days."), 400
     schedule = {}
     if message and payload.get("schedule"):
         schedule_payload = payload["schedule"]
@@ -1024,7 +1033,7 @@ def set_announcement():
         try:
             local_date = _local_day(schedule_payload, now)
             starts_at = _parse_local_timestamp(schedule_payload.get("startsAt"), local_date, now)
-            expires_at = _parse_local_timestamp(
+            expires_at = starts_at + duration_seconds if duration_seconds is not None else _parse_local_timestamp(
                 schedule_payload.get("expiresAt"), local_date, now, next_day=True
             )
         except ValueError as error:
@@ -1036,10 +1045,19 @@ def set_announcement():
             "expiresAt": expires_at,
             "localDate": local_date.isoformat(),
         }
+    elif message and duration_seconds is not None:
+        starts_at = time.time()
+        schedule = {
+            "startsAt": starts_at,
+            "expiresAt": starts_at + duration_seconds,
+            "localDate": datetime.fromtimestamp(starts_at).date().isoformat(),
+        }
     announcement_id = secrets.token_urlsafe(12) if message else ""
     if schedule:
         schedule["message"] = message
         schedule["id"] = announcement_id
+        if duration_seconds is not None:
+            schedule["durationSeconds"] = duration_seconds
     with _connect() as connection:
         if not schedule:
             connection.execute(
@@ -1102,6 +1120,15 @@ def set_global_poll():
         return jsonify(error="Every poll option is required."), 400
     if any(len(option) > 80 for option in options):
         return jsonify(error="Poll options must be 80 characters or fewer."), 400
+    duration_seconds = payload.get("durationSeconds")
+    if duration_seconds is not None and (
+        isinstance(duration_seconds, bool)
+        or not isinstance(duration_seconds, int)
+        or not 1 <= duration_seconds <= 7 * 24 * 60 * 60
+    ):
+        return jsonify(error="Poll duration must be between 1 second and 7 days."), 400
+    if duration_seconds is not None and payload.get("closesAt"):
+        return jsonify(error="Choose either a duration or a closing time, not both."), 400
     closes_at = None
     if payload.get("closesAt"):
         now = time.time()
@@ -1110,12 +1137,16 @@ def set_global_poll():
             closes_at = _parse_local_timestamp(payload["closesAt"], local_date, now)
         except ValueError as error:
             return jsonify(error=str(error)), 400
+    started_at = time.time()
+    if duration_seconds is not None:
+        closes_at = started_at + duration_seconds
     poll = {
         "id": secrets.token_urlsafe(12),
         "question": question,
         "options": options,
-        "startedAt": time.time(),
+        "startedAt": started_at,
         "closesAt": closes_at,
+        "durationSeconds": duration_seconds,
     }
     with _connect() as connection:
         _poll_snapshot(connection)

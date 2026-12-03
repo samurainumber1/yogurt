@@ -168,8 +168,17 @@
                             <option value="">Publish now</option>
                         </select>
                     </div>
-                    <p class="metric-caption">Times use your local timezone. Scheduled announcements expire at local midnight.</p>
+                    <p class="metric-caption">Times use your local timezone. Without a duration, scheduled announcements expire at local midnight and immediate announcements stay live until cleared.</p>
                 </div>
+                <div class="duration-control">
+                    <label class="duration-toggle"><input id="announcementDurationEnabled" type="checkbox"><span>Auto-clear after</span></label>
+                    <input class="poll-input duration-value" id="announcementDuration" type="number" min="1" max="604800" step="1" value="60" disabled aria-label="Announcement duration amount">
+                    <select class="poll-input duration-unit" id="announcementDurationUnit" aria-label="Announcement duration unit" disabled>
+                        <option value="seconds">Seconds</option>
+                        <option value="minutes">Minutes</option>
+                    </select>
+                </div>
+                <p class="metric-caption duration-hint">Duration starts when the announcement goes live. Maximum: 7 days.</p>
                 <div class="announcement-preview-wrap">
                     <span class="metric-caption">Preview at phone width</span>
                     <div class="global-announcement global-announcement-preview" id="announcementPreview" aria-hidden="true"></div>
@@ -200,7 +209,16 @@
                             <option value="">No automatic close</option>
                         </select>
                     </label>
+                    <div class="duration-control poll-duration-control">
+                        <label class="duration-toggle"><input id="pollDurationEnabled" type="checkbox"><span>Close after</span></label>
+                        <input class="poll-input duration-value" id="pollDuration" type="number" min="1" max="604800" step="1" value="60" disabled aria-label="Poll duration amount">
+                        <select class="poll-input duration-unit" id="pollDurationUnit" aria-label="Poll duration unit" disabled>
+                            <option value="seconds">Seconds</option>
+                            <option value="minutes">Minutes</option>
+                        </select>
+                    </div>
                 </div>
+                <p class="metric-caption duration-hint">Choose either a close time today or a duration. Maximum: 7 days.</p>
                 <div class="announcement-buttons poll-actions">
                     <button class="lock-button" id="pollSend" type="button">Start poll</button>
                     <button class="logout-button" id="pollClear" type="button">End poll</button>

@@ -33,10 +33,11 @@
     <script src="assets/catalog-lock.js" defer></script>
     <link rel="stylesheet" href="assets/catalog-lock.css">
     <link rel="stylesheet" href="assets/catalog.css">
+    <link rel="stylesheet" href="assets/archive.css">
     <link rel="stylesheet" href="assets/christmas.css">
     <script src="assets/catalog.js" defer></script>
 </head>
-<body>
+<body class="archive-page">
     <div class="arrival-cinema" aria-hidden="true"><span></span><i></i><b></b></div>
     <section class="catalog-lock-screen" id="catalogLockScreen" aria-live="assertive" aria-atomic="true" hidden>
         <div class="catalog-lock-card">
@@ -52,108 +53,119 @@
             <span class="brand-copy"><strong>ALEX MODS</strong><small>GAME STASH</small></span>
         </a>
         <nav class="header-actions" aria-label="Main navigation">
-            <div class="theme-picker">
-                <button class="theme-trigger" id="themeTrigger" type="button" aria-label="Choose a theme color" aria-expanded="false" aria-controls="themePalette">
-                    <span class="theme-trigger-swatches" aria-hidden="true"><i></i><i></i><i></i></span>
-                    <span>THEME</span>
-                    <span class="theme-trigger-arrow" aria-hidden="true">⌄</span>
-                </button>
-                <div class="theme-palette" id="themePalette" role="group" aria-label="Theme colors" hidden></div>
-            </div>
             <a class="nav-link" href="/calculator">Calculator</a>
         </nav>
     </header>
 
-    <main>
-        <section class="hero shell">
-            <div class="hero-copy">
-                <p class="eyebrow"><span class="status-dot"></span> YOUR NEXT FAVORITE IS HERE</p>
-                <h1>
-                    <span class="hero-title-line hero-title-primary"><span class="hero-title-word">ALEX</span> <span class="hero-title-word">MODS</span></span><br>
-                    <span class="hero-title-line hero-title-accent"><span class="hero-title-word">GAME</span> <span class="hero-title-word">STASH</span><span class="hero-title-sheen" aria-hidden="true">GAME STASH</span></span>
-                </h1>
-                <p class="hero-description">A hand-picked collection for a quick round or a longer run. Pick a game and jump straight in.</p>
-                <div class="hero-actions">
-                    <a class="hero-link" href="#library">Explore the library <span aria-hidden="true">↓</span></a>
-                    <button class="random-game-button" id="randomGame" type="button"><span aria-hidden="true">🎲</span> Surprise me</button>
-                    <button class="feedback-open" id="openFeedback" type="button">Give feedback <span aria-hidden="true">↗</span></button>
-                </div>
+    <main class="archive-layout shell">
+        <aside class="archive-sidebar" aria-label="Catalog controls">
+            <div class="archive-sidebar-heading">
+                <span>COLLECTION INDEX</span>
+                <strong><b id="gameCount">109</b> ENTRIES</strong>
             </div>
-            <aside class="hero-feature" aria-label="Featured game">
-                <div class="feature-stack" id="featuredStack">
-                    <div class="feature-card-next" aria-hidden="true"></div>
-                    <span class="feature-next-badge" aria-hidden="true">UP NEXT <strong id="featuredNextTitle">3D Flight Simulator</strong></span>
-                    <div class="feature-card-current" id="featuredCurrentCard">
-                        <div class="feature-art" aria-hidden="true">
-                            <img class="feature-screenshot" id="featuredScreenshot" src="screenshots/Spacewaves.png" alt="">
-                            <span class="feature-label">FEATURED GAME</span>
-                        </div>
-                        <div class="feature-caption">
-                            <div><span class="feature-kicker">FEATURED PICK</span><strong id="featuredTitle">Space Waves</strong></div>
-                            <button class="feature-arrow" id="featuredPlay" type="button" aria-label="Play Space Waves">↗</button>
-                        </div>
-                        <div class="feature-countdown-label" aria-hidden="true">
-                            <span>NEXT PICK IN</span><strong id="featuredCountdown">10s</strong>
-                        </div>
-                        <div class="feature-countdown" id="featuredProgress" role="progressbar" aria-label="Time until next featured game" aria-valuemin="0" aria-valuemax="10" aria-valuenow="10">
-                            <span></span>
+
+            <div class="search-control">
+                <label class="search-box" for="gameSearch">
+                    <span aria-hidden="true">⌕</span>
+                    <span class="visually-hidden">Search games</span>
+                    <input id="gameSearch" type="search" placeholder="Find a game..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="searchSuggestions">
+                    <kbd>/</kbd>
+                </label>
+                <div class="search-suggestions" id="searchSuggestions" role="listbox" aria-label="Game suggestions" hidden></div>
+            </div>
+            <p class="archive-shortcut">SEARCH <kbd>CTRL</kbd> / <kbd>CMD</kbd> + <kbd>K</kbd> OR <kbd>/</kbd></p>
+
+            <section class="archive-control-section" aria-labelledby="genreHeading">
+                <h2 id="genreHeading">GENRE</h2>
+                <div class="category-list" id="categoryList" role="group" aria-label="Filter games by category"></div>
+            </section>
+
+            <section class="archive-control-section" aria-labelledby="viewHeading">
+                <h2 id="viewHeading">DISPLAY</h2>
+                <div class="archive-view-switcher" id="viewSwitcher" role="group" aria-label="Catalog display">
+                    <button type="button" data-view="covers" aria-pressed="true"><span aria-hidden="true">▦</span> Covers</button>
+                    <button type="button" data-view="index" aria-pressed="false"><span aria-hidden="true">☷</span> Index</button>
+                </div>
+            </section>
+
+            <section class="archive-control-section archive-theme-section" aria-labelledby="themeHeading">
+                <h2 id="themeHeading">ACCENT COLOR</h2>
+                <div class="theme-picker">
+                    <button class="theme-trigger" id="themeTrigger" type="button" aria-label="Choose a theme color" aria-expanded="false" aria-controls="themePalette">
+                        <span class="theme-trigger-swatches" aria-hidden="true"><i></i><i></i><i></i></span>
+                        <span>CHANGE THEME</span>
+                        <span class="theme-trigger-arrow" aria-hidden="true">⌄</span>
+                    </button>
+                    <div class="theme-palette" id="themePalette" role="group" aria-label="Theme colors" hidden></div>
+                </div>
+            </section>
+
+            <div class="archive-sidebar-footer">
+                <button class="archive-surprise-button" id="randomGame" type="button"><span aria-hidden="true">↻</span> Pick a random game</button>
+                <button class="archive-feedback-button" id="openFeedback" type="button">Send feedback <span aria-hidden="true">↗</span></button>
+            </div>
+        </aside>
+
+        <div class="archive-content">
+            <section class="archive-masthead" aria-labelledby="archiveTitle">
+                <div class="archive-heading">
+                    <p class="archive-kicker">ALEX MODS <span>/</span> BROWSER GAME ARCHIVE</p>
+                    <h1 id="archiveTitle">The game index</h1>
+                    <p>Browse the collection by title or genre. Pick an entry to see its details.</p>
+                </div>
+                <aside class="hero-feature archive-feature" aria-label="Featured game">
+                    <div class="feature-stack" id="featuredStack">
+                        <div class="feature-card-next" aria-hidden="true"></div>
+                        <span class="feature-next-badge" aria-hidden="true">UP NEXT <strong id="featuredNextTitle">3D Flight Simulator</strong></span>
+                        <div class="feature-card-current" id="featuredCurrentCard">
+                            <div class="feature-art" aria-hidden="true">
+                                <img class="feature-screenshot" id="featuredScreenshot" src="screenshots/Spacewaves.png" alt="">
+                                <span class="feature-label">ROTATING FEATURE</span>
+                            </div>
+                            <div class="feature-caption">
+                                <div><span class="feature-kicker">FEATURED ENTRY</span><strong id="featuredTitle">Space Waves</strong></div>
+                                <button class="feature-arrow" id="featuredPlay" type="button" aria-label="Play Space Waves">↗</button>
+                            </div>
+                            <div class="feature-countdown-label" aria-hidden="true">
+                                <span>NEXT PICK IN</span><strong id="featuredCountdown">10s</strong>
+                            </div>
+                            <div class="feature-countdown" id="featuredProgress" role="progressbar" aria-label="Time until next featured game" aria-valuemin="0" aria-valuemax="10" aria-valuenow="10">
+                                <span></span>
+                            </div>
                         </div>
                     </div>
-                </div>
-            </aside>
-            <div class="hero-glow" aria-hidden="true"></div>
-        </section>
+                </aside>
+            </section>
 
-        <section class="library shell" id="library">
-            <div class="library-heading">
-                <div>
-                    <p class="eyebrow eyebrow-muted">THE COLLECTION</p>
-                    <h2>Find your next game</h2>
-                </div>
-                <p class="library-count"><strong id="gameCount">109</strong><span>games to play</span></p>
-            </div>
-
-            <section class="trending-section" id="trendingSection" aria-labelledby="trendingTitle">
-                <div class="recent-heading">
-                    <div><p class="eyebrow eyebrow-muted">PLAYED MOST THIS WEEK</p><h2 id="trendingTitle">Trending games</h2></div>
+            <section class="trending-section archive-shelf" id="trendingSection" aria-labelledby="trendingTitle">
+                <div class="recent-heading archive-shelf-heading">
+                    <div><p class="eyebrow eyebrow-muted">PLAYED MOST THIS WEEK</p><h2 id="trendingTitle">Trending</h2></div>
                     <span class="recent-badge"><span></span> TOP 5 · LAST 7 DAYS</span>
                 </div>
-                <div class="game-grid trending-grid" id="trendingGrid"></div>
+                <div class="game-grid trending-grid archive-rail" id="trendingGrid"></div>
                 <p class="trending-empty" id="trendingEmpty">Trending games will appear here as people play from the catalog.</p>
             </section>
 
-            <section class="recent-section" id="recentSection" aria-labelledby="recentTitle" hidden>
-                <div class="recent-heading">
+            <section class="recent-section archive-shelf" id="recentSection" aria-labelledby="recentTitle" hidden>
+                <div class="recent-heading archive-shelf-heading">
                     <div><p class="eyebrow eyebrow-muted">JUMP BACK IN</p><h2 id="recentTitle">Recently played</h2></div>
-                    <span class="recent-badge"><span></span> YOUR RECENT GAMES</span>
+                    <span class="recent-badge"><span></span> THIS BROWSER</span>
                 </div>
-                <div class="game-grid recent-grid" id="recentGrid"></div>
+                <div class="game-grid recent-grid archive-rail" id="recentGrid"></div>
             </section>
 
-            <div class="library-tools">
-                <div class="search-control">
-                    <label class="search-box" for="gameSearch">
-                        <span aria-hidden="true">⌕</span>
-                        <span class="visually-hidden">Search games</span>
-                        <input id="gameSearch" type="search" placeholder="Search the library..." autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="searchSuggestions">
-                        <kbd>/</kbd>
-                    </label>
-                    <div class="search-suggestions" id="searchSuggestions" role="listbox" aria-label="Game suggestions" hidden></div>
+            <section class="library archive-library" id="library" aria-labelledby="libraryTitle">
+                <div class="library-heading archive-library-heading">
+                    <div>
+                        <p class="eyebrow eyebrow-muted">THE COLLECTION</p>
+                        <h2 id="libraryTitle">All games</h2>
+                    </div>
+                    <p class="library-count"><strong id="resultsCount" aria-live="polite">109</strong><span>entries shown</span></p>
                 </div>
-                <div class="category-list" id="categoryList" role="group" aria-label="Filter games by category">
-                    <button class="category-button active" type="button" data-category="All" aria-pressed="true">All games</button>
-                    <button class="category-button" type="button" data-category="Arcade" aria-pressed="false">Arcade</button>
-                    <button class="category-button" type="button" data-category="Racing" aria-pressed="false">Racing</button>
-                    <button class="category-button" type="button" data-category="Adventure" aria-pressed="false">Adventure</button>
-                    <button class="category-button" type="button" data-category="Strategy" aria-pressed="false">Strategy</button>
-                    <button class="category-button" type="button" data-category="Puzzle" aria-pressed="false">Puzzle</button>
-                    <button class="category-button" type="button" data-category="Sports" aria-pressed="false">Sports</button>
-                </div>
-            </div>
-
-            <div class="game-grid" id="gameGrid" aria-live="polite"></div>
-            <p class="empty-state" id="emptyState" hidden>No games match that search. Try another title or category.</p>
-        </section>
+                <div class="game-grid archive-grid" id="gameGrid" aria-live="polite"></div>
+                <p class="empty-state" id="emptyState" hidden>No games match that search. Try another title or category.</p>
+            </section>
+        </div>
     </main>
 
     <footer class="site-footer shell">
@@ -176,6 +188,23 @@
             <div class="map-grid" id="mapGrid"></div>
         </div>
     </section>
+
+    <dialog class="archive-inspector" id="gameDetailsDialog" aria-labelledby="inspectorTitle">
+        <div class="archive-inspector-panel">
+            <header class="archive-inspector-header">
+                <span>CATALOG ENTRY</span>
+                <button class="archive-inspector-close" id="closeGameDetails" type="button" aria-label="Close game details">×</button>
+            </header>
+            <div class="archive-inspector-cover game-art art-space" id="inspectorCover" aria-hidden="true"></div>
+            <div class="archive-inspector-copy">
+                <p class="archive-inspector-category" id="inspectorCategory">ARCADE</p>
+                <h2 id="inspectorTitle">Game title</h2>
+                <p class="archive-inspector-description" id="inspectorDescription"></p>
+                <p class="archive-inspector-note" id="inspectorNote" hidden></p>
+                <button class="archive-inspector-play" id="inspectorPlay" type="button"><span id="inspectorPlayLabel">Play game</span><span aria-hidden="true">↗</span></button>
+            </div>
+        </div>
+    </dialog>
 
     <section class="game-viewer" id="gameViewer" role="dialog" aria-modal="true" aria-labelledby="playerTitle" hidden>
         <header class="player-bar">

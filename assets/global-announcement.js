@@ -6,7 +6,14 @@
     let announcementNode;
     let pollNode;
     let lastPollId = "";
+    let lastAnnouncementId = "";
     let pollRequestPending = false;
+
+    function glowNewMessage(node) {
+        node.classList.remove("attention-glow");
+        void node.offsetWidth;
+        node.classList.add("attention-glow");
+    }
 
     function createVoterId() {
         try {
@@ -61,6 +68,7 @@
         if (lastPollId !== poll.id || !pollNode.childElementCount) {
             lastPollId = poll.id;
             pollNode.replaceChildren();
+            glowNewMessage(pollNode);
             const question = document.createElement("h2");
             question.className = "global-poll-question";
             question.textContent = poll.question;
@@ -134,6 +142,9 @@
             if (announcementResponse.ok) {
                 const announcement = await announcementResponse.json();
                 const message = typeof announcement.message === "string" ? announcement.message.trim() : "";
+                const announcementId = message ? announcement.id || message : "";
+                if (announcementId && announcementId !== lastAnnouncementId) glowNewMessage(announcementNode);
+                lastAnnouncementId = announcementId;
                 announcementNode.textContent = message;
                 announcementNode.hidden = !message;
                 if (message) fitPill(message);

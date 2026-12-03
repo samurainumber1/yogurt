@@ -275,6 +275,10 @@ def test_admin_login_dashboard_and_catalog_lock(client):
     assert b"id=\"trafficChart\"" in dashboard.data
     assert b"id=\"dailyTrafficChart\"" in dashboard.data
     assert b"id=\"announcementTime\"" in dashboard.data
+    assert b"id=\"announcementDurationEnabled\"" in dashboard.data
+    assert b"id=\"announcementDurationUnit\"" in dashboard.data
+    assert b"id=\"pollDurationEnabled\"" in dashboard.data
+    assert b"id=\"pollDurationUnit\"" in dashboard.data
     assert b"id=\"pollHistory\"" in dashboard.data
     assert b"id=\"catalogLockButton\"" in dashboard.data
     csrf_token = re.search(rb'name="csrf-token" content="([^"]+)"', dashboard.data).group(1).decode()
@@ -439,6 +443,29 @@ def test_announcement_today_schedule_and_poll_history(client, monkeypatch):
     assert immediate.status_code == 200
     assert client.get("/api/announcement").json["message"] == "Current message"
 
+    short_announcement = client.post(
+        "/api/admin/announcement",
+        headers=headers,
+        json={"message": "Short-lived message", "durationSeconds": 5},
+    )
+    assert short_announcement.status_code == 200
+    assert short_announcement.json["schedule"]["expiresAt"] == fixed_now + 5
+    assert client.get("/api/announcement").json["message"] == "Short-lived message"
+    clock[0] = fixed_now + 5
+    assert client.get("/api/announcement").json["message"] == ""
+    clock[0] = fixed_now
+    renewed = client.post(
+        "/api/admin/announcement",
+        headers=headers,
+        json={"message": "Current message", "schedule": None},
+    )
+    assert renewed.status_code == 200
+    assert client.post(
+        "/api/admin/announcement",
+        headers=headers,
+        json={"message": "Invalid duration", "durationSeconds": 0},
+    ).status_code == 400
+
     scheduled = client.post(
         "/api/admin/announcement",
         headers=headers,
@@ -459,6 +486,28 @@ def test_announcement_today_schedule_and_poll_history(client, monkeypatch):
     clock[0] = datetime(2030, 5, 14, 18, 31, tzinfo=timezone.utc).timestamp()
     assert client.get("/api/announcement").json["message"] == "Scheduled message"
     clock[0] = datetime(2030, 5, 15, 0, 0, tzinfo=timezone.utc).timestamp()
+    assert client.get("/api/announcement").json["message"] == ""
+    clock[0] = fixed_now
+
+    scheduled_duration = client.post(
+        "/api/admin/announcement",
+        headers=headers,
+        json={
+            "message": "Timed scheduled message",
+            "durationSeconds": 90,
+            "schedule": {
+                "localDate": "2030-05-14",
+                "timezoneOffset": 0,
+                "startsAt": "2030-05-14T18:30:00+00:00",
+                "expiresAt": "2030-05-15T00:00:00+00:00",
+            },
+        },
+    )
+    assert scheduled_duration.status_code == 200
+    assert scheduled_duration.json["schedule"]["expiresAt"] == (
+        datetime(2030, 5, 14, 18, 31, 30, tzinfo=timezone.utc).timestamp()
+    )
+    clock[0] = datetime(2030, 5, 14, 18, 31, 30, tzinfo=timezone.utc).timestamp()
     assert client.get("/api/announcement").json["message"] == ""
     clock[0] = fixed_now
 
@@ -525,6 +574,34 @@ def test_announcement_today_schedule_and_poll_history(client, monkeypatch):
     assert client.get("/api/poll").json["active"] is False
     history = client.get("/api/admin/poll-history").json["history"]
     assert history[0]["question"] == "This poll expires"
+    clock[0] = fixed_now
+    timed_poll = client.post(
+        "/api/admin/poll",
+        headers=headers,
+        json={
+            "question": "This poll uses a duration",
+            "options": ["Short", "Long"],
+            "durationSeconds": 75,
+        },
+    )
+    assert timed_poll.status_code == 200
+    assert timed_poll.json["durationSeconds"] == 75
+    assert timed_poll.json["closesAt"] == fixed_now + 75
+    assert client.get("/api/poll").json["durationSeconds"] == 75
+    assert client.post(
+        "/api/admin/poll",
+        headers=headers,
+        json={
+            "question": "Conflicting end rules",
+            "options": ["A", "B"],
+            "durationSeconds": 75,
+            "closesAt": "2030-05-14T12:05:00+00:00",
+            "localDate": "2030-05-14",
+            "timezoneOffset": 0,
+        },
+    ).status_code == 400
+    clock[0] = fixed_now + 75
+    assert client.get("/api/poll").json["active"] is False
 
 
 def test_trending_game_launches_are_counted_once_per_tab_per_day(client):
@@ -647,6 +724,28 @@ def test_game_assets_are_served(client):
     assert client.get("/games/2048/index.html").status_code == 200
 
 
+def test_catalog_archive_controls_and_inspector_are_available(client):
+    page = client.get("/scientific-calculator")
+    assert page.status_code == 200
+    for selector in (
+        b'id="categoryList"',
+        b'id="viewSwitcher"',
+        b'data-view="covers"',
+        b'data-view="index"',
+        b'id="gameDetailsDialog"',
+        b'id="inspectorPlay"',
+        b'id="resultsCount"',
+    ):
+        assert selector in page.data
+    assert b"assets/archive.css" in page.data
+
+    catalog = (Path(app.root_path) / "assets" / "catalog.js").read_text(encoding="utf-8")
+    assert "function renderCategoryFilters()" in catalog
+    assert 'gameGrid.classList.toggle("archive-index-view", isIndex)' in catalog
+    assert 'event.key.toLowerCase() === "k"' in catalog
+    assert "function openGameDetails(game, trigger)" in catalog
+
+
 def test_christmas_theme_is_loaded_by_site_pages(client):
     tool_slug = next(iter(server.STUDY_TOOLS))
     for path in ("/scientific-calculator", "/calculator", f"/tools/{tool_slug}"):
@@ -667,6 +766,16 @@ def test_christmas_theme_is_loaded_by_site_pages(client):
     assert b"z-index: 0;" in effects.data
     assert b"MERRY CHRISTMAS" in effects.data
     assert b"SEASON'S GREETINGS" in effects.data
+
+
+def test_site_messages_glow_briefly_when_first_published(client):
+    styles = client.get("/assets/global-announcement.css")
+    script = client.get("/assets/global-announcement.js")
+    assert styles.status_code == 200
+    assert script.status_code == 200
+    assert b"animation: site-message-attention 1s" in styles.data
+    assert b"glowNewMessage(announcementNode)" in script.data
+    assert b"glowNewMessage(pollNode)" in script.data
 
 
 def test_game_files_and_screenshots_are_proxied_from_r2(client):

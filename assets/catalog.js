@@ -148,6 +148,16 @@ const gameFrame = document.querySelector("#gameFrame");
 const playerStage = document.querySelector("#playerStage");
 const mapDialog = document.querySelector("#mapDialog");
 const feedbackDialog = document.querySelector("#feedbackDialog");
+const gameDetailsDialog = document.querySelector("#gameDetailsDialog");
+const inspectorCover = document.querySelector("#inspectorCover");
+const inspectorCategory = document.querySelector("#inspectorCategory");
+const inspectorTitle = document.querySelector("#inspectorTitle");
+const inspectorDescription = document.querySelector("#inspectorDescription");
+const inspectorNote = document.querySelector("#inspectorNote");
+const inspectorPlay = document.querySelector("#inspectorPlay");
+const inspectorPlayLabel = document.querySelector("#inspectorPlayLabel");
+const resultsCount = document.querySelector("#resultsCount");
+const viewSwitcher = document.querySelector("#viewSwitcher");
 const recentGrid = document.querySelector("#recentGrid");
 const recentSection = document.querySelector("#recentSection");
 const trendingGrid = document.querySelector("#trendingGrid");
@@ -169,6 +179,8 @@ const FEATURED_ROTATION_MS = 10000;
 const FEATURED_FLIP_MS = 900;
 let activeCategory = "All";
 let lastFocusedElement = null;
+let detailGame = null;
+let detailReturnFocus = null;
 let lastRandomGame = null;
 let featuredIndex = 0;
 let featuredRemainingMs = FEATURED_ROTATION_MS;
@@ -314,11 +326,13 @@ if (themePicker && themeTrigger && window.themePresets) {
 
 function createGameCard(game, index, isRecent = false, isTrending = false) {
     const card = document.createElement("article");
-    card.className = "game-card";
+    card.className = "archive-card";
     if (isTrending) card.classList.add("is-trending");
+    if (isRecent) card.classList.add("is-recent");
+    card.dataset.category = game.category;
 
     const art = document.createElement("div");
-    art.className = `game-art art-${game.art}`;
+    art.className = `game-art archive-cover art-${game.art}`;
     art.setAttribute("aria-hidden", "true");
 
     const artIndex = document.createElement("span");
@@ -338,23 +352,33 @@ function createGameCard(game, index, isRecent = false, isTrending = false) {
     artCategory.textContent = game.category;
     art.append(artIndex, icon, artCategory);
 
+    const coverButton = document.createElement("button");
+    coverButton.className = "archive-cover-button";
+    coverButton.type = "button";
+    coverButton.setAttribute("aria-label", `View details for ${game.title}`);
+    coverButton.append(art);
+    coverButton.addEventListener("click", () => openGameDetails(game, coverButton));
+
     const body = document.createElement("div");
-    body.className = "card-body";
+    body.className = "archive-card-copy";
 
     const meta = document.createElement("div");
-    meta.className = "card-meta";
+    meta.className = "archive-card-meta";
     const metaType = document.createElement("span");
     metaType.textContent = game.weeklyPlays
         ? `${game.weeklyPlays} PLAYS THIS WEEK`
-        : game.maps ? "CITY COLLECTION" : "IN THE GAME STASH";
-    const metaCategory = document.createElement("span");
-    metaCategory.textContent = game.category;
-    meta.append(metaType, metaCategory);
+        : isRecent ? "RECENTLY PLAYED"
+            : game.maps ? "CITY COLLECTION" : "CATALOG ENTRY";
+    meta.append(metaType);
 
     const title = document.createElement("h3");
-    title.textContent = game.title;
-    const description = document.createElement("p");
-    description.textContent = game.description;
+    const titleButton = document.createElement("button");
+    titleButton.className = "archive-title-button";
+    titleButton.type = "button";
+    titleButton.textContent = game.title;
+    titleButton.addEventListener("click", () => openGameDetails(game, titleButton));
+    title.append(titleButton);
+
     const playButton = document.createElement("button");
     playButton.className = "play-button";
     playButton.type = "button";
@@ -367,9 +391,33 @@ function createGameCard(game, index, isRecent = false, isTrending = false) {
     playButton.append(playLabel, arrow);
     playButton.addEventListener("click", () => game.maps ? openMapPicker(playButton) : openGame(game));
 
-    body.append(meta, title, description, playButton);
-    card.append(art, body);
+    body.append(meta, title, playButton);
+    card.append(coverButton, body);
     return card;
+}
+
+function renderCategoryFilters() {
+    const preferredOrder = ["Arcade", "Racing", "Adventure", "Strategy", "Puzzle", "Sports", "Action"];
+    const categories = [...new Set(games.map(game => game.category))]
+        .sort((left, right) => {
+            const leftIndex = preferredOrder.indexOf(left);
+            const rightIndex = preferredOrder.indexOf(right);
+            if (leftIndex === -1 && rightIndex === -1) return left.localeCompare(right);
+            if (leftIndex === -1) return 1;
+            if (rightIndex === -1) return -1;
+            return leftIndex - rightIndex;
+        });
+    const filters = ["All", ...categories].map(category => {
+        const button = document.createElement("button");
+        button.className = "category-button";
+        button.type = "button";
+        button.dataset.category = category;
+        button.setAttribute("aria-pressed", String(category === activeCategory));
+        if (category === activeCategory) button.classList.add("active");
+        button.textContent = category === "All" ? "All games" : category;
+        return button;
+    });
+    categoryList.replaceChildren(...filters);
 }
 
 function renderGames() {
@@ -382,6 +430,57 @@ function renderGames() {
 
     gameGrid.replaceChildren(...filtered.map((game, index) => createGameCard(game, index)));
     emptyState.hidden = filtered.length !== 0;
+    resultsCount.textContent = String(filtered.length);
+}
+
+function getCatalogView() {
+    try {
+        return localStorage.getItem("catalogView") === "index" ? "index" : "covers";
+    } catch {
+        return "covers";
+    }
+}
+
+function applyCatalogView(view, persist = false) {
+    const isIndex = view === "index";
+    gameGrid.classList.toggle("archive-index-view", isIndex);
+    viewSwitcher.querySelectorAll("[data-view]").forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.view === (isIndex ? "index" : "covers")));
+    });
+    if (persist) {
+        try {
+            localStorage.setItem("catalogView", isIndex ? "index" : "covers");
+        } catch {
+            // The selected view remains active for this page when storage is unavailable.
+        }
+    }
+}
+
+function renderGameDetails(game) {
+    inspectorCover.className = `archive-inspector-cover game-art art-${game.art || "sci-fi"}`;
+    inspectorCover.replaceChildren();
+    const icon = document.createElement("span");
+    icon.className = "art-icon";
+    icon.textContent = game.icon || "🎮";
+    inspectorCover.append(icon);
+    inspectorTitle.textContent = game.title;
+    inspectorDescription.textContent = game.description || "No description is available for this game.";
+    inspectorCategory.textContent = `${game.category || "GAME"}${game.weeklyPlays ? ` / ${game.weeklyPlays} PLAYS THIS WEEK` : game.maps ? " / CITY COLLECTION" : " / CATALOG ENTRY"}`.toUpperCase();
+    const note = gameNotes[playerNotePath(game)];
+    inspectorNote.hidden = !note;
+    inspectorNote.textContent = note ? `Admins added note: ${note}` : "";
+    inspectorPlayLabel.textContent = game.maps ? "Choose a city" : "Play game";
+    inspectorPlay.setAttribute("aria-label", `${game.maps ? "Choose a city for" : "Play"} ${game.title}`);
+}
+
+function openGameDetails(game, trigger) {
+    detailGame = game;
+    detailReturnFocus = trigger;
+    renderGameDetails(game);
+    gameDetailsDialog.showModal();
+    loadGameNotes().then(() => {
+        if (detailGame === game) renderGameDetails(game);
+    });
 }
 
 function hideSearchSuggestions() {
@@ -630,7 +729,7 @@ function closeMapPicker() {
     lastFocusedElement?.focus();
 }
 
-function openGame(game) {
+function openGame(game, focusTarget = document.activeElement) {
     if (game.externalUrl) {
         window.location.assign(game.externalUrl);
         return;
@@ -643,7 +742,7 @@ function openGame(game) {
     });
     trackGameLaunch(game);
     saveRecent(game);
-    lastFocusedElement = document.activeElement;
+    lastFocusedElement = focusTarget;
     document.querySelector("#playerTitle").textContent = game.title;
     gameFrame.title = `${game.title} game`;
     gameFrame.src = new URL(game.path, document.baseURI).href;
@@ -692,6 +791,26 @@ document.querySelector("#categoryList").addEventListener("click", event => {
     });
     renderGames();
     renderSearchSuggestions();
+});
+
+renderCategoryFilters();
+applyCatalogView(getCatalogView());
+viewSwitcher.addEventListener("click", event => {
+    const button = event.target.closest("[data-view]");
+    if (button) applyCatalogView(button.dataset.view, true);
+});
+
+document.querySelector("#closeGameDetails").addEventListener("click", () => gameDetailsDialog.close());
+gameDetailsDialog.addEventListener("click", event => {
+    if (event.target === gameDetailsDialog) gameDetailsDialog.close();
+});
+inspectorPlay.addEventListener("click", () => {
+    if (!detailGame) return;
+    const game = detailGame;
+    const returnFocus = detailReturnFocus;
+    gameDetailsDialog.close();
+    if (game.maps) openMapPicker(returnFocus);
+    else openGame(game, returnFocus);
 });
 
 featuredPlay.addEventListener("click", () => openGame(featuredPicks[featuredIndex].game));
@@ -754,7 +873,13 @@ document.addEventListener("fullscreenchange", () => {
 });
 
 document.addEventListener("keydown", event => {
-    if (event.key === "/" && gameViewer.hidden && mapDialog.hidden && document.activeElement !== gameSearch) {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k"
+        && gameViewer.hidden && mapDialog.hidden && !gameDetailsDialog.open) {
+        event.preventDefault();
+        gameSearch.focus();
+        gameSearch.select();
+    }
+    if (event.key === "/" && gameViewer.hidden && mapDialog.hidden && !gameDetailsDialog.open && document.activeElement !== gameSearch) {
         event.preventDefault();
         gameSearch.focus();
     }
@@ -763,6 +888,7 @@ document.addEventListener("keydown", event => {
 });
 
 document.querySelector("#gameCount").textContent = String(games.length);
+document.querySelector("#resultsCount").textContent = String(games.length);
 renderGames();
 renderRecents();
 loadGameNotes();

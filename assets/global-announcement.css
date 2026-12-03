@@ -36,6 +36,8 @@
     overflow-wrap: anywhere;
 }
 #siteAnnouncementHost .global-announcement[hidden] { display: none; }
+#siteAnnouncementHost .global-announcement.attention-glow,
+#siteAnnouncementHost .global-poll-card.attention-glow { animation: site-message-attention 1s ease-out both !important; }
 #siteAnnouncementHost .global-poll-card {
     box-sizing: border-box;
     width: min(520px, calc(100vw - 24px));
@@ -77,10 +79,16 @@
 #siteAnnouncementHost .global-poll-option-label { min-width: 0; overflow-wrap: anywhere; }
 #siteAnnouncementHost .global-poll-option-result { flex: 0 0 auto; color: #b9ffd7; font-size: 11px; font-weight: 750; }
 #siteAnnouncementHost .global-poll-footer { margin-top: 9px; color: rgba(232,255,242,.68); font-size: 10px; text-align: center; }
+@keyframes site-message-attention {
+    0% { outline: 0 solid transparent; outline-offset: 0; text-shadow: none; }
+    30% { outline: 3px solid rgba(53,229,142,.65); outline-offset: 4px; text-shadow: 0 0 13px rgba(116,255,190,.65); }
+    100% { outline: 0 solid transparent; outline-offset: 0; text-shadow: none; }
+}
 @media (max-width: 430px) {
     #siteAnnouncementHost .global-poll-options { grid-template-columns: 1fr; }
     #siteAnnouncementHost .global-poll-card { padding: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
     #siteAnnouncementHost { transition: none; }
+    #siteAnnouncementHost .attention-glow { animation: none !important; }
 }
