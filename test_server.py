@@ -701,7 +701,7 @@ def test_game_assets_are_served(client):
         assert response.status_code == 200
     catalog = (Path(app.root_path) / "assets" / "catalog.js").read_text(encoding="utf-8")
     assert catalog.startswith('\"use strict\";\n\nlet editableGameNames = {};')
-    assert "window.setInterval(updateFeaturedClock, 1000)" in catalog
+    assert "updateFeaturedClock" not in catalog
     catalog_css = (Path(app.root_path) / "assets" / "catalog.css").read_text(encoding="utf-8")
     assert "body::before, body::after, .hero-glow, .arrival-cinema, .game-card::after" in catalog_css
     assert "backdrop-filter: none !important" in catalog_css
@@ -735,11 +735,9 @@ def test_catalog_archive_controls_and_inspector_are_available(client):
         b'id="gameDetailsDialog"',
         b'id="inspectorPlay"',
         b'id="resultsCount"',
-        b'id="featuredArtwork"',
-        b'id="featuredDescription"',
     ):
         assert selector in page.data
-    assert b'id="featuredScreenshot"' not in page.data
+    assert b'class="hero-feature archive-feature"' not in page.data
     assert b"assets/archive.css" in page.data
 
     catalog = (Path(app.root_path) / "assets" / "catalog.js").read_text(encoding="utf-8")
@@ -747,7 +745,7 @@ def test_catalog_archive_controls_and_inspector_are_available(client):
     assert 'gameGrid.classList.toggle("archive-index-view", isIndex)' in catalog
     assert 'event.key.toLowerCase() === "k"' in catalog
     assert "function openGameDetails(game, trigger)" in catalog
-    assert "featuredIcon.textContent = pick.game.icon" in catalog
+    assert "updateFeaturedPick" not in catalog
     assert "preloadFeaturedScreenshot" not in catalog
 
 

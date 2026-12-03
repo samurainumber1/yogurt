@@ -291,11 +291,10 @@
 }
 
 .archive-masthead {
-    min-height: 210px;
+    min-height: 0;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(390px, 460px);
-    align-items: center;
-    gap: 26px;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: end;
     padding: 6px 0 20px;
     border-bottom: 1px solid var(--archive-rule);
 }
@@ -323,59 +322,8 @@
     font-size: 12px;
 }
 
-.archive-feature.hero-feature {
-    width: 100%;
-    min-width: 0;
-    position: relative;
-    transform: none;
-    border: 1px solid var(--archive-rule);
-    border-radius: 5px;
-    background: #101618;
-}
-
-.archive-feature .feature-stack {
-    height: 190px;
-    padding: 0;
-}
-
-.archive-feature .feature-card-next,
-.archive-feature .feature-next-badge,
-.archive-feature .feature-countdown-label,
-.archive-feature .feature-countdown {
-    display: none;
-}
-
-.archive-feature .feature-card-current {
-    width: 100%;
-    height: 100%;
-    position: static;
-    overflow: hidden;
-    display: grid;
-    grid-template-columns: 43% minmax(0, 1fr);
-    align-items: stretch;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    transform: none;
-}
-
-.archive-feature .feature-art {
-    height: 100%;
-    min-height: 0;
-    position: relative;
-    overflow: hidden;
-    border: 0;
-    border-right: 1px solid var(--archive-rule);
-    border-radius: 0;
-}
-
-.archive-feature.hero-feature .feature-art {
-    background: var(--archive-art-base, #1d5d78);
-}
-
 .archive-cover.game-art::before,
-.archive-inspector-cover.game-art::before,
-.archive-feature.hero-feature .feature-art::before {
+.archive-inspector-cover.game-art::before {
     inset: 0;
     z-index: 0;
     opacity: 1;
@@ -386,183 +334,58 @@
 }
 
 .archive-cover.game-art::after,
-.archive-inspector-cover.game-art::after,
-.archive-feature.hero-feature .feature-art::after {
+.archive-inspector-cover.game-art::after {
     display: none;
 }
 
 .archive-cover.art-racing,
-.archive-inspector-cover.art-racing,
-.archive-feature-art.art-racing { --archive-art-base: #1f693e; --archive-art-panel: #79b744; }
+.archive-inspector-cover.art-racing { --archive-art-base: #1f693e; --archive-art-panel: #79b744; }
 .archive-cover.art-racing-alt,
-.archive-inspector-cover.art-racing-alt,
-.archive-feature-art.art-racing-alt { --archive-art-base: #1b5973; --archive-art-panel: #58c3d1; }
+.archive-inspector-cover.art-racing-alt { --archive-art-base: #1b5973; --archive-art-panel: #58c3d1; }
 .archive-cover.art-sci-fi,
-.archive-inspector-cover.art-sci-fi,
-.archive-feature-art.art-sci-fi { --archive-art-base: #174d79; --archive-art-panel: #39b9d1; }
+.archive-inspector-cover.art-sci-fi { --archive-art-base: #174d79; --archive-art-panel: #39b9d1; }
 .archive-cover.art-idle,
-.archive-inspector-cover.art-idle,
-.archive-feature-art.art-idle { --archive-art-base: #8b5a16; --archive-art-panel: #e6b447; }
+.archive-inspector-cover.art-idle { --archive-art-base: #8b5a16; --archive-art-panel: #e6b447; }
 .archive-cover.art-road,
-.archive-inspector-cover.art-road,
-.archive-feature-art.art-road { --archive-art-base: #2c724d; --archive-art-panel: #8bc76a; }
+.archive-inspector-cover.art-road { --archive-art-base: #2c724d; --archive-art-panel: #8bc76a; }
 .archive-cover.art-horror,
-.archive-inspector-cover.art-horror,
-.archive-feature-art.art-horror { --archive-art-base: #762b3a; --archive-art-panel: #d5564f; }
+.archive-inspector-cover.art-horror { --archive-art-base: #762b3a; --archive-art-panel: #d5564f; }
 .archive-cover.art-fire,
-.archive-inspector-cover.art-fire,
-.archive-feature-art.art-fire { --archive-art-base: #9a3c18; --archive-art-panel: #f08a2f; }
+.archive-inspector-cover.art-fire { --archive-art-base: #9a3c18; --archive-art-panel: #f08a2f; }
 .archive-cover.art-night,
-.archive-inspector-cover.art-night,
-.archive-feature-art.art-night { --archive-art-base: #284b94; --archive-art-panel: #87a7e9; }
+.archive-inspector-cover.art-night { --archive-art-base: #284b94; --archive-art-panel: #87a7e9; }
 .archive-cover.art-action,
-.archive-inspector-cover.art-action,
-.archive-feature-art.art-action { --archive-art-base: #954a18; --archive-art-panel: #eda548; }
+.archive-inspector-cover.art-action { --archive-art-base: #954a18; --archive-art-panel: #eda548; }
 .archive-cover.art-fruit,
-.archive-inspector-cover.art-fruit,
-.archive-feature-art.art-fruit { --archive-art-base: #548425; --archive-art-panel: #bad54f; }
+.archive-inspector-cover.art-fruit { --archive-art-base: #548425; --archive-art-panel: #bad54f; }
 .archive-cover.art-rhythm,
-.archive-inspector-cover.art-rhythm,
-.archive-feature-art.art-rhythm { --archive-art-base: #14666c; --archive-art-panel: #46c2b9; }
+.archive-inspector-cover.art-rhythm { --archive-art-base: #14666c; --archive-art-panel: #46c2b9; }
 .archive-cover.art-video,
-.archive-inspector-cover.art-video,
-.archive-feature-art.art-video { --archive-art-base: #8a3c30; --archive-art-panel: #f08a61; }
+.archive-inspector-cover.art-video { --archive-art-base: #8a3c30; --archive-art-panel: #f08a61; }
 .archive-cover.art-escape,
-.archive-inspector-cover.art-escape,
-.archive-feature-art.art-escape { --archive-art-base: #756326; --archive-art-panel: #d3b860; }
+.archive-inspector-cover.art-escape { --archive-art-base: #756326; --archive-art-panel: #d3b860; }
 .archive-cover.art-blocks,
-.archive-inspector-cover.art-blocks,
-.archive-feature-art.art-blocks { --archive-art-base: #387044; --archive-art-panel: #87cb6a; }
+.archive-inspector-cover.art-blocks { --archive-art-base: #387044; --archive-art-panel: #87cb6a; }
 .archive-cover.art-moto,
-.archive-inspector-cover.art-moto,
-.archive-feature-art.art-moto { --archive-art-base: #6b5b13; --archive-art-panel: #e2d03b; }
+.archive-inspector-cover.art-moto { --archive-art-base: #6b5b13; --archive-art-panel: #e2d03b; }
 .archive-cover.art-bio,
-.archive-inspector-cover.art-bio,
-.archive-feature-art.art-bio { --archive-art-base: #27665b; --archive-art-panel: #5fc2a1; }
+.archive-inspector-cover.art-bio { --archive-art-base: #27665b; --archive-art-panel: #5fc2a1; }
 .archive-cover.art-garden,
-.archive-inspector-cover.art-garden,
-.archive-feature-art.art-garden { --archive-art-base: #4c772e; --archive-art-panel: #b2d85f; }
+.archive-inspector-cover.art-garden { --archive-art-base: #4c772e; --archive-art-panel: #b2d85f; }
 .archive-cover.art-snake,
-.archive-inspector-cover.art-snake,
-.archive-feature-art.art-snake { --archive-art-base: #176c53; --archive-art-panel: #51c889; }
+.archive-inspector-cover.art-snake { --archive-art-base: #176c53; --archive-art-panel: #51c889; }
 .archive-cover.art-crash,
-.archive-inspector-cover.art-crash,
-.archive-feature-art.art-crash { --archive-art-base: #a14c20; --archive-art-panel: #f3903d; }
+.archive-inspector-cover.art-crash { --archive-art-base: #a14c20; --archive-art-panel: #f3903d; }
 .archive-cover.art-court,
-.archive-inspector-cover.art-court,
-.archive-feature-art.art-court { --archive-art-base: #915123; --archive-art-panel: #d59a50; }
+.archive-inspector-cover.art-court { --archive-art-base: #915123; --archive-art-panel: #d59a50; }
 .archive-cover.art-city,
-.archive-inspector-cover.art-city,
-.archive-feature-art.art-city { --archive-art-base: #235985; --archive-art-panel: #72acd6; }
+.archive-inspector-cover.art-city { --archive-art-base: #235985; --archive-art-panel: #72acd6; }
 .archive-cover.art-neon,
-.archive-inspector-cover.art-neon,
-.archive-feature-art.art-neon { --archive-art-base: #146977; --archive-art-panel: #45bdc2; }
+.archive-inspector-cover.art-neon { --archive-art-base: #146977; --archive-art-panel: #45bdc2; }
 .archive-cover.art-subway,
-.archive-inspector-cover.art-subway,
-.archive-feature-art.art-subway { --archive-art-base: #245d74; --archive-art-panel: #73bfd2; }
+.archive-inspector-cover.art-subway { --archive-art-base: #245d74; --archive-art-panel: #73bfd2; }
 .archive-cover.art-tiles,
-.archive-inspector-cover.art-tiles,
-.archive-feature-art.art-tiles { --archive-art-base: #475d7a; --archive-art-panel: #9bb9d9; }
-}
-
-.archive-feature-art-index {
-    position: absolute;
-    top: 12px;
-    left: 12px;
-    z-index: 1;
-    color: rgba(255,255,255,.78);
-    font: 9px ui-monospace, SFMono-Regular, Consolas, monospace;
-    letter-spacing: .12em;
-}
-
-.archive-feature-icon {
-    z-index: 1;
-    color: #fff;
-    font-size: clamp(54px, 5vw, 78px);
-    line-height: 1;
-    text-shadow: 0 5px 16px rgba(0,0,0,.24);
-}
-
-.archive-feature .feature-label {
-    top: auto;
-    left: 12px;
-    bottom: 11px;
-    padding: 4px 5px;
-    border: 1px solid rgba(255,255,255,.24);
-    border-radius: 2px;
-    color: #fff;
-    background: rgba(8,11,13,.75);
-    font-size: 8px;
-}
-
-.archive-feature .feature-caption {
-    min-width: 0;
-    display: flex;
-    align-items: stretch;
-    flex-direction: column;
-    justify-content: center;
-    gap: 13px;
-    padding: 18px;
-    background: transparent;
-}
-
-.archive-feature .feature-caption > div {
-    min-width: 0;
-    display: grid;
-    gap: 8px;
-}
-
-.archive-feature .feature-kicker {
-    color: var(--archive-muted);
-    font: 8px ui-monospace, SFMono-Regular, Consolas, monospace;
-    letter-spacing: .1em;
-}
-
-.archive-feature .feature-caption strong {
-    overflow: hidden;
-    color: var(--archive-paper);
-    font: 600 22px/1.08 "Space Grotesk", "Segoe UI", sans-serif;
-    text-overflow: ellipsis;
-    overflow-wrap: anywhere;
-}
-
-.archive-feature-copy p {
-    display: -webkit-box;
-    overflow: hidden;
-    margin: 0;
-    color: #b4bcb6;
-    font-size: 11px;
-    line-height: 1.45;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-}
-
-.archive-feature .feature-arrow {
-    width: 100%;
-    min-width: 0;
-    min-height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex: 0 0 auto;
-    gap: 10px;
-    padding: 0 11px;
-    border: 1px solid rgba(var(--accent-rgb), .45);
-    border-radius: 3px;
-    color: var(--accent);
-    background: var(--archive-accent-wash);
-    cursor: pointer;
-    font: 700 9px ui-monospace, SFMono-Regular, Consolas, monospace;
-    letter-spacing: .08em;
-}
-
-.archive-feature .feature-arrow span:first-child {
-    min-width: 0;
-}
-
-.archive-feature .feature-arrow span:last-child {
-    flex: 0 0 auto;
-    font-size: 16px;
+.archive-inspector-cover.art-tiles { --archive-art-base: #475d7a; --archive-art-panel: #9bb9d9; }
 }
 
 .archive-shelf {
@@ -711,7 +534,16 @@
 
 .archive-cover .art-icon {
     z-index: 1;
+    width: 66px;
+    height: 66px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,.34);
+    border-radius: 50%;
+    background: rgba(8,11,13,.28);
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
     font-size: 43px;
+    line-height: 1;
     filter: none;
 }
 
@@ -842,6 +674,8 @@
 }
 
 .archive-index-view .archive-cover .art-icon {
+    width: 44px;
+    height: 44px;
     font-size: 32px;
 }
 
@@ -946,7 +780,16 @@
 
 .archive-inspector-cover .art-icon {
     z-index: 1;
+    width: 104px;
+    height: 104px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,.34);
+    border-radius: 50%;
+    background: rgba(8,11,13,.28);
+    box-shadow: 0 2px 8px rgba(0,0,0,.2);
     font-size: 76px;
+    line-height: 1;
     filter: none;
 }
 
@@ -1032,8 +875,7 @@
         gap: 20px;
     }
     .archive-masthead {
-        grid-template-columns: minmax(0, 1fr) minmax(250px, 320px);
-        gap: 14px;
+        grid-template-columns: minmax(0, 1fr);
     }
     .archive-page .archive-grid.game-grid {
         grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
@@ -1092,12 +934,6 @@
         gap: 14px;
         padding-block: 19px;
     }
-    .archive-feature .feature-stack {
-        height: 164px;
-    }
-    .archive-feature .feature-card-current {
-        grid-template-columns: 37% minmax(0, 1fr);
-    }
     .archive-page .archive-grid.game-grid {
         grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     }
@@ -1135,22 +971,6 @@
     }
     .archive-rail .archive-card {
         flex-basis: 155px;
-    }
-    .archive-feature .feature-stack {
-        height: 154px;
-    }
-    .archive-feature .feature-card-current {
-        grid-template-columns: 34% minmax(0, 1fr);
-    }
-    .archive-feature .feature-caption {
-        gap: 8px;
-        padding: 11px;
-    }
-    .archive-feature .feature-caption strong {
-        font-size: 18px;
-    }
-    .archive-feature-copy p {
-        font-size: 10px;
     }
     .archive-index-view .archive-card {
         grid-template-columns: 52px minmax(0, 1fr) minmax(98px, 34%);
