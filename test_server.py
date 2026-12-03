@@ -728,6 +728,10 @@ def test_catalog_archive_controls_and_inspector_are_available(client):
     page = client.get("/scientific-calculator")
     assert page.status_code == 200
     for selector in (
+        b'class="archive-masthead"',
+        b'class="archive-command-area"',
+        b'class="archive-filterbar"',
+        b'class="archive-shelves"',
         b'id="categoryList"',
         b'id="viewSwitcher"',
         b'data-view="covers"',
@@ -737,6 +741,7 @@ def test_catalog_archive_controls_and_inspector_are_available(client):
         b'id="resultsCount"',
     ):
         assert selector in page.data
+    assert b'class="archive-sidebar"' not in page.data
     assert b'class="hero-feature archive-feature"' not in page.data
     assert b"assets/archive.css" in page.data
 

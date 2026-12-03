@@ -264,7 +264,7 @@ function createGameCard(game, index, isRecent = false, isTrending = false) {
     meta.className = "archive-card-meta";
     const metaType = document.createElement("span");
     metaType.textContent = game.weeklyPlays
-        ? `${game.weeklyPlays} PLAYS THIS WEEK`
+        ? `${game.weeklyPlays} ${game.weeklyPlays === 1 ? "PLAY" : "PLAYS"} THIS WEEK`
         : isRecent ? "RECENTLY PLAYED"
             : game.maps ? "CITY COLLECTION" : "CATALOG ENTRY";
     meta.append(metaType);
@@ -276,6 +276,10 @@ function createGameCard(game, index, isRecent = false, isTrending = false) {
     titleButton.textContent = game.title;
     titleButton.addEventListener("click", () => openGameDetails(game, titleButton));
     title.append(titleButton);
+
+    const description = document.createElement("p");
+    description.className = "archive-card-description";
+    description.textContent = game.description || "No description is available for this game.";
 
     const playButton = document.createElement("button");
     playButton.className = "play-button";
@@ -289,7 +293,7 @@ function createGameCard(game, index, isRecent = false, isTrending = false) {
     playButton.append(playLabel, arrow);
     playButton.addEventListener("click", () => game.maps ? openMapPicker(playButton) : openGame(game));
 
-    body.append(meta, title, playButton);
+    body.append(meta, title, description, playButton);
     card.append(coverButton, body);
     return card;
 }
