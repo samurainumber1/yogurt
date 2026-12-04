@@ -317,6 +317,7 @@ button { color: inherit; }
 .game-card:hover .art-icon { transform: translateY(-5px) scale(1.08) rotate(-4deg); }
 .art-index { position: absolute; left: 12px; top: 11px; color: rgba(255,255,255,.64); font: 600 9px "Space Grotesk", sans-serif; letter-spacing: .13em; }
 .art-category { position: absolute; right: 10px; bottom: 10px; padding: 5px 8px; border: 1px solid rgba(255,255,255,.14); border-radius: 99px; color: rgba(255,255,255,.8); background: rgba(9,12,18,.3); backdrop-filter: blur(8px); font-size: 8px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.archive-new-badge { position: absolute; top: 10px; right: 10px; padding: 6px 8px; border: 1px solid rgba(255,255,255,.28); border-radius: 99px; color: #fff; background: #d83a4e; box-shadow: 0 3px 12px rgba(0,0,0,.28); font-size: 9px; font-weight: 800; letter-spacing: .08em; }
 .art-racing { --art-a: #526441; --art-b: #18251f; }
 .art-racing-alt { --art-a: #4a3552; --art-b: #171923; }
 .art-sci-fi { --art-a: #314957; --art-b: #171d28; }

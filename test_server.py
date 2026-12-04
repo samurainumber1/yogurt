@@ -377,6 +377,29 @@ def test_admin_catalog_order_activity_and_confirmed_resets(client):
     ]
 
 
+def test_stale_catalog_order_falls_back_to_default_game_sequence(client):
+    sign_in_admin(client)
+    entries = client.get("/api/admin/catalog-order").json["games"]
+    stale_order = [
+        game["path"] for game in entries
+        if game["path"] != "games/ALEX MODS - Retro Bowl.html"
+    ]
+    with app.app_context():
+        with admin_module._connect() as connection:
+            connection.execute(
+                "UPDATE site_settings SET value = ? WHERE name = 'catalog_order'",
+                (admin_module.json.dumps(stale_order),),
+            )
+
+    assert client.get("/api/catalog-order").json["order"] == []
+    default_order = client.get("/api/admin/catalog-order").json["games"]
+    assert [game["path"] for game in default_order[:3]] == [
+        "games/ALEX MODS - Space Waves.html",
+        "games/ALEX MODS - Encrypted YouTube.html",
+        "games/ALEX MODS - Retro Bowl.html",
+    ]
+
+
 def test_game_notes_are_publicly_readable_and_admin_managed(client):
     assert client.get("/api/admin/game-notes").status_code == 401
     assert client.post(
@@ -708,6 +731,13 @@ def test_game_assets_are_served(client):
     assert 'icon: "👾"' in catalog
     assert 'description: "Guide a triangle through a neon course.' in catalog
     assert '{ title: "Drift Hunters"' in catalog
+    assert (
+        catalog.index('{ title: "Space Waves"')
+        < catalog.index('{ title: "Encrypted YouTube"')
+        < catalog.index('{ title: "Retro Bowl"')
+    )
+    assert 'path: "games/ALEX MODS - Retro Bowl.html"' in catalog
+    assert 'textContent = "NEW!"' in catalog
     catalog_page = client.get("/scientific-calculator")
     assert b"assets/catalog.js" in catalog_page.data
     assert "api/trending-games" in catalog

@@ -489,7 +489,12 @@ def catalog_order_status():
     except (TypeError, ValueError):
         order = []
     allowed = {entry["path"] for entry in _catalog_game_entries()}
-    if not isinstance(order, list) or any(path not in allowed for path in order):
+    if (
+        not isinstance(order, list)
+        or len(order) != len(allowed)
+        or any(not isinstance(path, str) for path in order)
+        or set(order) != allowed
+    ):
         order = []
     return jsonify(order=order)
 
